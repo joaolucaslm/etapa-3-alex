@@ -2,11 +2,12 @@ $ go vet ./...
 (nenhum problema encontrado)
 
 $ go test -count=1 ./...
-?   	analise-lexica/cmd/build	[no test files]
-?   	analise-lexica/cmd/reconhecedor	[no test files]
-?   	analise-lexica/internal/alfabeto	[no test files]
-ok  	analise-lexica/internal/automato	0.524s
-ok  	analise-lexica/internal/blocos	0.539s
-ok  	analise-lexica/internal/gramatica	0.561s
-ok  	analise-lexica/internal/lexico	0.518s
-?   	analise-lexica/internal/reconhecedor	[no test files]
+ok  	github.com/joaolucaslm/etapa-3-alex/cmd/analisador	0.486s
+?   	github.com/joaolucaslm/etapa-3-alex/cmd/build	[no test files]
+?   	github.com/joaolucaslm/etapa-3-alex/exemplos	[no test files]
+?   	github.com/joaolucaslm/etapa-3-alex/internal/alfabeto	[no test files]
+ok  	github.com/joaolucaslm/etapa-3-alex/internal/analisador	0.485s
+?   	github.com/joaolucaslm/etapa-3-alex/internal/ast	[no test files]
+?   	github.com/joaolucaslm/etapa-3-alex/internal/diagnostico	[no test files]
+ok  	github.com/joaolucaslm/etapa-3-alex/internal/semantico	0.482s
+ok  	github.com/joaolucaslm/etapa-3-alex/internal/sintatico	0.481s

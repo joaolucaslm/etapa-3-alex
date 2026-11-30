@@ -10,7 +10,7 @@
 // tipo; a árvore impressa depois da análise é, portanto, uma árvore anotada.
 package ast
 
-import "analise-lexica/internal/diagnostico"
+import "github.com/joaolucaslm/etapa-3-alex/internal/diagnostico"
 
 // Posicao é a posição de um nó no código-fonte.
 type Posicao = diagnostico.Posicao

@@ -8,12 +8,11 @@ linguagem *livre de contexto* com variáveis, expressões, `se`/`senao` e
 **golex + goyacc**, que equivalem em Go a JFlex + JCup (ou Flex + Bison).
 
 A linguagem está ligada à etapa 2 do trabalho: os comandos de automação dela
-(`LIGAR LUZ SALA E DESLIGAR TV QUARTO`) são uma das instruções de Alex. O código
-da etapa 2 continua no repositório (`cmd/reconhecedor`, com o relatório em
-[relatorio/](relatorio)), porque o analisador reaproveita o alfabeto dela.
+(`LIGAR LUZ SALA E DESLIGAR TV QUARTO`) são uma das instruções de Alex, e o
+pacote `internal/alfabeto` traz o alfabeto desses comandos.
 
-Relatório da etapa 3: [relatorio-etapa3/relatorio.pdf](relatorio-etapa3/relatorio.pdf),
-gerado por `go run ./cmd/build pdf etapa3`.
+Relatório: [relatorio/relatorio.pdf](relatorio/relatorio.pdf), gerado por
+`go run ./cmd/build pdf`.
 
 ```sh
 git clone https://github.com/joaolucaslm/etapa-3-alex.git
@@ -151,35 +150,32 @@ Os testes são table-driven e cobrem:
   bateria e de que toda regra é exercitada;
 - os códigos de saída da CLI.
 
-O mesmo comando também roda os testes da etapa 2.
-
 ## Gerar o relatório em PDF
 
 ```sh
-go run ./cmd/build pdf etapa3   # → relatorio-etapa3/relatorio.pdf
+go run ./cmd/build pdf   # → relatorio/relatorio.pdf
 ```
 
 O comando de build:
 
 1. roda `go vet` e `go test` (se algo falhar, o PDF não é gerado);
-2. gera em `relatorio-etapa3/gerado/` os trechos do relatório que vêm do
+2. gera em `relatorio/gerado/` os trechos do relatório que vêm do
    programa: tokens, GLC lida do `sintatico.y`, regras com as mensagens
    reais, tipagem dos operadores, rastreio do autômato com pilha, estados LALR,
    saídas do analisador, bateria de exemplos e a saída dos testes;
 3. exporta a árvore sintática em DOT;
 4. desenha a figura com `dot -Tpdf`;
-5. roda `pdflatex` duas vezes (a segunda resolve referências e sumário).
+5. roda `pdflatex` duas ou três vezes, até o sumário e as referências estabilizarem.
 
 Para gerar só os fragmentos e os `.dot`, sem compilar o PDF, use
-`go run ./cmd/build gerar etapa3`. Não edite `gerado/` à mão: o texto fica em
-[relatorio-etapa3/relatorio.tex](relatorio-etapa3/relatorio.tex). Sem argumento,
-o `cmd/build` gera o relatório da etapa 2.
+`go run ./cmd/build gerar`. Não edite `gerado/` à mão: o texto fica em
+[relatorio/relatorio.tex](relatorio/relatorio.tex).
 
 ## Estrutura
 
 ```
 cmd/analisador/         CLI: analisador léxico, sintático e semântico
-cmd/build/              gera fragmentos LaTeX, figuras e PDFs (substitui o Makefile)
+cmd/build/              gera fragmentos LaTeX, figura e PDF (substitui o Makefile)
 exemplos/               programas Alex válidos e inválidos (embutidos com go:embed)
 
 internal/sintatico/     lexico.l + sintatico.y → lexico.go + sintatico.go (gerados);
@@ -188,8 +184,6 @@ internal/ast/           árvore sintática abstrata, impressão em texto e DOT
 internal/semantico/     tabela de símbolos com escopos, tipos e regras S1–S4, A1
 internal/analisador/    integra as fases, formata a saída, bateria de exemplos
 internal/diagnostico/   posições linha:coluna, erros e avisos
-relatorio-etapa3/       relatório (tex, fragmentos, figuras, PDF)
-
-cmd/reconhecedor/, relatorio/ e internal/{alfabeto,lexico,automato,gramatica,
-reconhecedor,blocos}/   código e relatório da etapa 2
+internal/alfabeto/      alfabeto Σ dos comandos de automação (vindo da etapa 2)
+relatorio/              relatório (tex, fragmentos, figura, PDF)
 ```

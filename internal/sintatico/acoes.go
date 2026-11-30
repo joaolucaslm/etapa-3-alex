@@ -1,6 +1,6 @@
 package sintatico
 
-import "analise-lexica/internal/ast"
+import "github.com/joaolucaslm/etapa-3-alex/internal/ast"
 
 // Funções auxiliares usadas nas ações semânticas de sintatico.y.
 

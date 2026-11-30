@@ -6,8 +6,8 @@ package semantico
 import (
 	"fmt"
 
-	"analise-lexica/internal/ast"
-	"analise-lexica/internal/diagnostico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/ast"
+	"github.com/joaolucaslm/etapa-3-alex/internal/diagnostico"
 )
 
 // Simbolo é uma variável declarada.

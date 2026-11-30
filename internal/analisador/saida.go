@@ -6,9 +6,9 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"analise-lexica/internal/ast"
-	"analise-lexica/internal/diagnostico"
-	"analise-lexica/internal/semantico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/ast"
+	"github.com/joaolucaslm/etapa-3-alex/internal/diagnostico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/semantico"
 )
 
 // Escrever imprime o relatório completo de uma análise: tokens, árvore

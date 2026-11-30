@@ -1,23 +1,14 @@
-# Arquivos auxiliares do LaTeX
+# Auxiliares do LaTeX
 relatorio/*.aux
 relatorio/*.log
 relatorio/*.out
 relatorio/*.toc
 
 # Executáveis gerados com go build
-/reconhecedor
-/reconhecedor.exe
-/automato.dot
-
-# Auxiliares do LaTeX do relatório da etapa 3
-relatorio-etapa3/*.aux
-relatorio-etapa3/*.log
-relatorio-etapa3/*.out
-relatorio-etapa3/*.toc
-
-# Executável da etapa 3 gerado com go build
 /analisador
 /analisador.exe
+/build
+/build.exe
 
-# Pacote de entrega
+# Pacotes de entrega
 /*.zip

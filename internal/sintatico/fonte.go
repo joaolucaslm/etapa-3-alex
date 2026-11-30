@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"unicode"
 
-	"analise-lexica/internal/ast"
-	"analise-lexica/internal/diagnostico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/ast"
+	"github.com/joaolucaslm/etapa-3-alex/internal/diagnostico"
 )
 
 // Classes de caracteres entregues ao AFD gerado pelo golex, que só trabalha

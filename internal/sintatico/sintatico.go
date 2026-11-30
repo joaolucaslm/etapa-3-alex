@@ -30,7 +30,7 @@ import __yyfmt__ "fmt"
 
 //line sintatico.y:25
 
-import "analise-lexica/internal/ast"
+import "github.com/joaolucaslm/etapa-3-alex/internal/ast"
 
 //line sintatico.y:30
 type yySymType struct {

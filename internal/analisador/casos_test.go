@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"analise-lexica/internal/diagnostico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/diagnostico"
 )
 
 // Cada programa de exemplo produz exatamente os diagnósticos esperados

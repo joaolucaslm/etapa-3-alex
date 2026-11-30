@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"analise-lexica/internal/ast"
+	"github.com/joaolucaslm/etapa-3-alex/internal/ast"
 )
 
 // RegraOperador define a tipagem de um grupo de operadores. A mesma tabela é

@@ -9,11 +9,11 @@ import (
 	"slices"
 	"strings"
 
-	"analise-lexica/internal/analisador"
-	"analise-lexica/internal/ast"
-	"analise-lexica/internal/diagnostico"
-	"analise-lexica/internal/semantico"
-	"analise-lexica/internal/sintatico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/analisador"
+	"github.com/joaolucaslm/etapa-3-alex/internal/ast"
+	"github.com/joaolucaslm/etapa-3-alex/internal/diagnostico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/semantico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/sintatico"
 )
 
 // Arquivos de especificação copiados para o apêndice do relatório.
@@ -51,7 +51,7 @@ var trechoDaRegra = map[diagnostico.Codigo]string{
 	diagnostico.A1:  "inteiro x = 1;",
 }
 
-func gerarSaidaDosTestesEtapa3() error {
+func gerarSaidaDosTestes() error {
 	if err := verificarCodigo(); err != nil {
 		return err
 	}
@@ -65,7 +65,7 @@ func gerarSaidaDosTestesEtapa3() error {
 	return escrever("testar.txt", "$ go run ./cmd/analisador testar\n"+b.String())
 }
 
-func figurasEtapa3() ([]figura, error) {
+func gerarFiguras() ([]figura, error) {
 	r, err := analisarExemplo(exemploCompleto)
 	if err != nil {
 		return nil, err
@@ -81,7 +81,7 @@ func analisarExemplo(arquivo string) (analisador.Resultado, error) {
 	return analisador.Analisar("exemplos/"+arquivo, fonte), nil
 }
 
-func gerarFragmentosEtapa3() error {
+func gerarFragmentos() error {
 	tex := []struct {
 		nome     string
 		conteudo func() (string, error)
@@ -449,3 +449,12 @@ func texEstadosLALR() (string, error) {
 	}
 	return b.String(), nil
 }
+
+var escapeTeX = strings.NewReplacer(
+	`\`, `\textbackslash{}`, `{`, `\{`, `}`, `\}`, `$`, `\$`, `&`, `\&`,
+	`#`, `\#`, `^`, `\^{}`, `_`, `\_`, `%`, `\%`, `~`, `\~{}`,
+	`'`, `\textquotesingle{}`, `"`, `\textquotedbl{}`,
+)
+
+// tex escapa texto comum para o LaTeX.
+func tex(s string) string { return escapeTeX.Replace(s) }

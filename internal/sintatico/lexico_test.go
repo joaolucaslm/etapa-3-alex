@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"analise-lexica/internal/alfabeto"
-	"analise-lexica/internal/diagnostico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/alfabeto"
+	"github.com/joaolucaslm/etapa-3-alex/internal/diagnostico"
 )
 
 // nomes devolve "NOME:lexema" de cada token, sem o FIM final.

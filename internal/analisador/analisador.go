@@ -10,10 +10,10 @@
 package analisador
 
 import (
-	"analise-lexica/internal/ast"
-	"analise-lexica/internal/diagnostico"
-	"analise-lexica/internal/semantico"
-	"analise-lexica/internal/sintatico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/ast"
+	"github.com/joaolucaslm/etapa-3-alex/internal/diagnostico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/semantico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/sintatico"
 )
 
 // Resultado reúne a saída de todas as fases.

@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"analise-lexica/internal/ast"
-	"analise-lexica/internal/diagnostico"
-	"analise-lexica/internal/sintatico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/ast"
+	"github.com/joaolucaslm/etapa-3-alex/internal/diagnostico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/sintatico"
 )
 
 func analisar(t *testing.T, fonte string) Resultado {

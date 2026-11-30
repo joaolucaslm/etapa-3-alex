@@ -15,11 +15,11 @@ import (
 	"os"
 	"text/tabwriter"
 
-	"analise-lexica/internal/analisador"
-	"analise-lexica/internal/sintatico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/analisador"
+	"github.com/joaolucaslm/etapa-3-alex/internal/sintatico"
 )
 
-// Códigos de saída (mesmo padrão do reconhecedor da etapa 2).
+// Códigos de saída.
 const (
 	saidaOK        = 0 // programa aceito (avisos são permitidos) / comando executado
 	saidaRejeitada = 1 // programa com erros / algum exemplo divergiu do esperado

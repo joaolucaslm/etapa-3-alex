@@ -1,15 +1,12 @@
-// Comando build: gera os relatórios em PDF (substitui um Makefile).
+// Comando build: gera o relatório em PDF (substitui um Makefile).
 //
 // Uso (sempre a partir da raiz do projeto):
 //
-//	go run ./cmd/build gerar [etapa2|etapa3]   # go vet/go test + fragmentos LaTeX e .dot
-//	go run ./cmd/build pdf   [etapa2|etapa3]   # tudo acima + figuras (dot) + PDF (pdflatex 2x)
-//
-// Sem a etapa, o alvo é a etapa 2 (relatorio/), como antes. A etapa 3 gera
-// relatorio-etapa3/.
+//	go run ./cmd/build gerar   # go vet/go test + fragmentos LaTeX e .dot
+//	go run ./cmd/build pdf     # tudo acima + figura (dot) + PDF (pdflatex 2x)
 //
 // Tudo o que vem do programa (tabelas, gramática, exemplos, traços, saída dos
-// testes) é gerado em <relatorio>/gerado/, e o .tex apenas inclui esses
+// testes) é gerado em relatorio/gerado/, e o .tex apenas inclui esses
 // arquivos. Assim o relatório fica sempre consistente com o código.
 package main
 
@@ -22,20 +19,13 @@ import (
 	"strings"
 )
 
-// Diretórios do relatório em geração (definidos por configurar).
-var (
-	dirRelatorio string
-	dirGerado    string
-	dirFiguras   string
-)
+// Diretórios do relatório.
+const dirRelatorio = "relatorio"
 
-// etapaRelatorio descreve como gerar o relatório de uma etapa.
-type etapaRelatorio struct {
-	dir        string
-	testes     func() error
-	fragmentos func() error
-	figuras    func() ([]figura, error) // arquivos .dot a desenhar
-}
+var (
+	dirGerado  = filepath.Join(dirRelatorio, "gerado")
+	dirFiguras = filepath.Join(dirRelatorio, "figuras")
+)
 
 // figura é um arquivo DOT gerado e o PDF desenhado a partir dele.
 type figura struct {
@@ -43,41 +33,20 @@ type figura struct {
 	conteudo string
 }
 
-var etapas = map[string]etapaRelatorio{
-	"etapa2": {dir: "relatorio", testes: gerarSaidaDosTestes, fragmentos: gerarFragmentos, figuras: figurasEtapa2},
-	"etapa3": {dir: "relatorio-etapa3", testes: gerarSaidaDosTestesEtapa3, fragmentos: gerarFragmentosEtapa3,
-		figuras: figurasEtapa3},
-}
-
 func main() {
 	prepararConsole()
 	args := os.Args[1:]
-	if len(args) == 1 {
-		args = append(args, "etapa2")
-	}
-	if len(args) != 2 || (args[0] != "gerar" && args[0] != "pdf") {
-		fmt.Fprintln(os.Stderr, "uso: go run ./cmd/build gerar|pdf [etapa2|etapa3]")
+	if len(args) != 1 || (args[0] != "gerar" && args[0] != "pdf") {
+		fmt.Fprintln(os.Stderr, "uso: go run ./cmd/build gerar|pdf")
 		os.Exit(2)
 	}
-	e, ok := etapas[args[1]]
-	if !ok {
-		fmt.Fprintf(os.Stderr, "etapa desconhecida %q; use etapa2 ou etapa3\n", args[1])
-		os.Exit(2)
-	}
-	if err := executar(args[0], args[1], e); err != nil {
+	if err := executar(args[0]); err != nil {
 		fmt.Fprintln(os.Stderr, "\nERRO:", err)
 		os.Exit(1)
 	}
 }
 
-func configurar(e etapaRelatorio) {
-	dirRelatorio = e.dir
-	dirGerado = filepath.Join(e.dir, "gerado")
-	dirFiguras = filepath.Join(e.dir, "figuras")
-}
-
-func executar(alvo, nome string, e etapaRelatorio) error {
-	configurar(e)
+func executar(alvo string) error {
 	if _, err := os.Stat(filepath.Join(dirRelatorio, "relatorio.tex")); err != nil {
 		return fmt.Errorf("execute a partir da raiz do projeto (não encontrei %s/relatorio.tex)", dirRelatorio)
 	}
@@ -88,17 +57,17 @@ func executar(alvo, nome string, e etapaRelatorio) error {
 	}
 
 	etapa("1/5 Verificando o código (go vet e go test)")
-	if err := e.testes(); err != nil {
+	if err := gerarSaidaDosTestes(); err != nil {
 		return err
 	}
 
 	etapa("2/5 Gerando fragmentos LaTeX a partir do programa")
-	if err := e.fragmentos(); err != nil {
+	if err := gerarFragmentos(); err != nil {
 		return err
 	}
 
 	etapa("3/5 Gerando os diagramas em Graphviz DOT")
-	figuras, err := e.figuras()
+	figuras, err := gerarFiguras()
 	if err != nil {
 		return err
 	}
@@ -111,7 +80,7 @@ func executar(alvo, nome string, e etapaRelatorio) error {
 	}
 
 	if alvo == "gerar" {
-		fmt.Printf("\nFragmentos gerados. Use 'go run ./cmd/build pdf %s' para gerar o PDF.\n", nome)
+		fmt.Println("\nFragmentos gerados. Use 'go run ./cmd/build pdf' para gerar o PDF.")
 		return nil
 	}
 
@@ -129,16 +98,22 @@ func executar(alvo, nome string, e etapaRelatorio) error {
 		fmt.Println("   ", destino)
 	}
 
-	etapa("5/5 Compilando o relatório (pdflatex, duas passadas)")
+	etapa("5/5 Compilando o relatório (pdflatex, até as referências estabilizarem)")
 	pdflatex, err := localizar("pdflatex", caminhosMiKTeX()...)
 	if err != nil {
 		return err
 	}
-	for passada := 1; passada <= 2; passada++ {
+	// A segunda passada resolve sumário e referências; se a numeração das
+	// páginas mudar nela, o LaTeX pede mais uma (no máximo 3 no total).
+	for passada := 1; passada <= 3; passada++ {
 		fmt.Printf("    passada %d...\n", passada)
-		if _, err := rodar(dirRelatorio, pdflatex,
-			"-interaction=nonstopmode", "-halt-on-error", "-file-line-error", "relatorio.tex"); err != nil {
+		saida, err := rodar(dirRelatorio, pdflatex,
+			"-interaction=nonstopmode", "-halt-on-error", "-file-line-error", "relatorio.tex")
+		if err != nil {
 			return fmt.Errorf("pdflatex falhou; veja %s/relatorio.log\n%w", dirRelatorio, err)
+		}
+		if passada >= 2 && !strings.Contains(saida, "Rerun to get") {
+			break
 		}
 	}
 	fmt.Printf("\nPronto: %s\n", filepath.Join(dirRelatorio, "relatorio.pdf"))
@@ -169,19 +144,6 @@ func verificarCodigo() error {
 	}
 	fmt.Print(indentar(saida))
 	return nil
-}
-
-// gerarSaidaDosTestes (etapa 2) roda go vet, go test e o comando "testar" do
-// reconhecedor, e grava as saídas para o relatório.
-func gerarSaidaDosTestes() error {
-	if err := verificarCodigo(); err != nil {
-		return err
-	}
-	saida, err := rodar("", "go", "run", "./cmd/reconhecedor", "testar")
-	if err != nil {
-		return fmt.Errorf("o comando testar encontrou divergências:\n%s", saida)
-	}
-	return escrever("testar.txt", "$ go run ./cmd/reconhecedor testar\n"+saida)
 }
 
 // rodar executa um programa e devolve stdout+stderr.

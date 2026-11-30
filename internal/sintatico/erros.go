@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"analise-lexica/internal/alfabeto"
-	"analise-lexica/internal/diagnostico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/alfabeto"
+	"github.com/joaolucaslm/etapa-3-alex/internal/diagnostico"
 )
 
 // O parser gerado chama Error com mensagens no formato do Bison:

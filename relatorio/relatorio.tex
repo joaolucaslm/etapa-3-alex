@@ -1,4 +1,5 @@
-% Relatório técnico: linguagem formal de comandos de automação residencial.
+% Relatório técnico da etapa 3: analisador léxico, sintático e semântico da
+% linguagem Alex, com geradores de código (golex + goyacc).
 %
 % Os arquivos em gerado/ e figuras/ são produzidos pelo programa:
 %     go run ./cmd/build pdf
@@ -11,40 +12,41 @@
 \usepackage{lmodern}
 \usepackage[brazilian]{babel}
 \usepackage[a4paper,margin=2.5cm]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{array}
-\usepackage{fancyvrb}
+\usepackage{fvextra}
+\usepackage{pmboxdraw}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
+\urlstyle{tt}
 
-% Caracteres Unicode que aparecem nas mensagens geradas pelo programa.
+% Caracteres Unicode que aparecem nas saídas e nas especificações.
 \DeclareUnicodeCharacter{03B5}{\ensuremath{\varepsilon}}
-\DeclareUnicodeCharacter{03B4}{\ensuremath{\delta}}
 \DeclareUnicodeCharacter{03A3}{\ensuremath{\Sigma}}
-\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
-\DeclareUnicodeCharacter{2209}{\ensuremath{\notin}}
 \DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
 \DeclareUnicodeCharacter{00B7}{\ensuremath{\cdot}}
+\DeclareUnicodeCharacter{03C0}{\ensuremath{\pi}}
 
 \setlength{\LTcapwidth}{\textwidth}
+\fvset{breaklines=true,tabsize=4}
 
-\newtheorem{teorema}{Teorema}
-\newtheorem{lema}{Lema}
-
-\newcommand{\sym}[1]{\texttt{#1}}
-\newcommand{\Lb}{L_{\mathrm{bloco}}}
-\newcommand{\Ac}{\mathit{Ac}}
-\newcommand{\Disp}{\mathit{Disp}}
-\newcommand{\Loc}{\mathit{Loc}}
+% Símbolos da gramática: não terminais, terminais fixos e classes de tokens.
+\newcommand{\nt}[1]{\ensuremath{\langle}\textit{#1}\ensuremath{\rangle}}
+\newcommand{\tm}[1]{\texttt{#1}}
+\newcommand{\tc}[1]{\textsf{\bfseries #1}}
+\newcommand{\cod}[1]{\texttt{#1}}
 
 \input{gerado/numeros}
 
-\title{Uma Linguagem Formal de Comandos para Automação Residencial\\[4pt]
-  \large Especificação, reconhecedor em Go e limites dos autômatos finitos}
-\author{João Lucas Lima Maia\\[2pt] \small Linguagens Formais e Autômatos}
+\title{Alex: analisador léxico, sintático e semântico\\[4pt]
+  \large Etapa 3 --- gramática livre de contexto, árvore sintática e
+  verificação semântica com geradores de código (golex + goyacc)}
+\author{João Lucas Lima Maia\\[2pt] \small Linguagens Formais e Autômatos\\[8pt]
+  \small Código-fonte: \url{https://github.com/joaolucaslm/etapa-3-alex}}
 \date{\today}
 
 \begin{document}
@@ -52,508 +54,572 @@
 \maketitle
 
 \begin{abstract}
-Este relatório especifica uma linguagem simples de comandos para um sistema de
-automação residencial, como \sym{LIGAR LUZ SALA} ou
-\sym{DESLIGAR TV QUARTO E LIGAR VENTILADOR QUARTO}. A linguagem é definida
-formalmente por um alfabeto, por uma gramática regular e por um autômato
-finito determinístico (AFD), e a equivalência entre essas descrições é
-discutida e verificada por testes. Um reconhecedor de linha de comando escrito
-em Go implementa o AFD. Todas as tabelas, exemplos, traços de execução e
-resultados de testes deste documento foram gerados pelo próprio programa.
-Por fim, mostramos uma extensão natural da linguagem, com blocos aninhados, que
-\emph{não} é regular, e provamos isso com o Lema do Bombeamento.
+Esta etapa evolui o reconhecedor de comandos de automação residencial da etapa
+anterior para um analisador completo de uma pequena linguagem de programação,
+chamada \emph{Alex}, com declarações de variáveis, expressões aritméticas e
+lógicas, \cod{se}/\cod{senao}, \cod{enquanto} e os comandos da etapa 2
+(\cod{LIGAR LUZ SALA}) como instruções. O analisador léxico é gerado pelo
+\emph{golex} a partir de \cod{lexico.l} e o sintático pelo \emph{goyacc} a partir
+de \cod{sintatico.y}: é a combinação JFlex + JCup, ou Flex + Bison, na linguagem
+Go. O parser LALR(1) gerado tem \NumEstadosLALR{} estados e nenhum conflito,
+constrói a árvore sintática abstrata e se recupera de erros sintáticos para
+relatar vários em uma só execução. A análise semântica mantém uma tabela de
+símbolos com escopos aninhados, verifica tipos e relata variáveis não
+declaradas, redeclaradas e não usadas. Todo erro sai com linha e coluna. Como
+na etapa 2, as tabelas, a gramática, os exemplos de execução e a saída dos
+testes deste documento foram gerados pelo próprio programa.
 \end{abstract}
 
 \tableofcontents
 
 % =====================================================================
-\section{Definição do problema e da linguagem}\label{sec:problema}
+\section{Da etapa 2 à etapa 3}\label{sec:intro}
 
-\paragraph{Domínio e motivação.}
-Centrais de automação residencial recebem ordens curtas, digitadas ou vindas de
-um assistente de voz, para acionar dispositivos da casa. Antes de executar uma
-ordem, o sistema precisa decidir se ela está \emph{bem formada}: se diz o que
-fazer, com qual dispositivo e em qual cômodo. Esse é exatamente o problema de
-\emph{pertinência} de uma cadeia a uma linguagem formal. Como as ordens têm
-estrutura simples e repetitiva, uma linguagem regular é suficiente, e o
-reconhecimento pode ser feito por um autômato finito em tempo linear e com
-memória constante.
+A etapa 2 definiu uma linguagem \emph{regular} de comandos, como
+\cod{DESLIGAR TV QUARTO E LIGAR VENTILADOR QUARTO}, reconhecida por um AFD de
+5 estados, e terminou mostrando o limite dos autômatos finitos: com blocos
+aninhados (\cod{ABRE}$^n$ \dots{} \cod{FECHA}$^n$) a linguagem deixa de ser
+regular e exige uma pilha. Esta etapa dá o passo seguinte da hierarquia de
+Chomsky: a linguagem Alex é \emph{livre de contexto}, é descrita por uma
+gramática livre de contexto (GLC) e é reconhecida por um autômato com pilha,
+o parser LALR(1) gerado pelo goyacc. Os comandos da etapa 2 continuam
+existindo, como uma das instruções da nova linguagem.
 
-\paragraph{Descrição informal.}
-Um \emph{comando} é formado por três palavras, nesta ordem:
-uma \textbf{ação} (\sym{LIGAR} ou \sym{DESLIGAR}),
-um \textbf{dispositivo} (\sym{LUZ}, \sym{TV}, \sym{VENTILADOR} ou \sym{PORTAO})
-e um \textbf{local} (\sym{SALA}, \sym{QUARTO}, \sym{COZINHA} ou \sym{GARAGEM}).
-Uma cadeia válida é formada por \emph{um ou mais} comandos ligados pelo
-conector \sym{E}. A cadeia vazia não é válida.
+\paragraph{Arquitetura.} O analisador tem três fases, ligadas como num
+compilador:
+\begin{center}
+\small
+\begin{tabular}{ccccccc}
+texto & $\xrightarrow{\text{léxico (golex)}}$ & tokens &
+$\xrightarrow{\text{parser (goyacc)}}$ & árvore &
+$\xrightarrow{\text{semântica}}$ & árvore anotada + tabela de símbolos
+\end{tabular}
+\end{center}
+O léxico e o parser trabalham juntos: o parser pede cada token ao léxico (método
+\cod{Lex}) e, a cada produção reconhecida, executa a ação que constrói o nó
+correspondente da árvore. A análise semântica percorre a árvore pronta.
 
-\paragraph{Descrição por conjuntos.}
-Sejam os conjuntos de ações, dispositivos e locais
-\begin{align*}
-  \Ac   &= \{\sym{LIGAR}, \sym{DESLIGAR}\},\\
-  \Disp &= \{\sym{LUZ}, \sym{TV}, \sym{VENTILADOR}, \sym{PORTAO}\},\\
-  \Loc  &= \{\sym{SALA}, \sym{QUARTO}, \sym{COZINHA}, \sym{GARAGEM}\}.
-\end{align*}
-O conjunto dos comandos é a concatenação
-\[
-  K = \Ac \cdot \Disp \cdot \Loc, \qquad |K| = 2 \cdot 4 \cdot 4 = 32,
-\]
-e a linguagem é
-\[
-  L = \{\, k_1\ \sym{E}\ k_2\ \sym{E}\ \cdots\ \sym{E}\ k_n \;\mid\; n \ge 1 \text{ e } k_i \in K \text{ para todo } i \,\}
-    = K\,(\{\sym{E}\}\,K)^{*}.
-\]
-$L$ é infinita (não há limite para $n$), mas, como veremos, é regular.
+\paragraph{Ferramentas geradoras.} O enunciado pede JFlex + JCup ou
+equivalentes. Como o projeto é em Go, usamos o \textbf{golex}
+(\cod{modernc.org/golex} \VersaoGolex), um gerador no estilo do lex/flex, e o
+\textbf{goyacc} (\cod{golang.org/x/tools/cmd/goyacc}, \cod{x/tools} \VersaoTools),
+o yacc oficial do Go, que gera parsers LALR(1) como o Bison e o CUP. As duas
+versões estão fixadas no \cod{go.mod} pela diretiva \cod{tool}; o comando
+\cod{go generate ./internal/sintatico} baixa e executa as ferramentas sem
+nenhuma instalação manual. O código gerado também está no repositório, então o
+projeto compila e roda sem elas.
+
+\paragraph{Organização do código.} O repositório
+(\url{https://github.com/joaolucaslm/etapa-3-alex}) contém só esta etapa. Da
+etapa 2 resta apenas o pacote \cod{internal/alfabeto}, com o alfabeto $\Sigma$
+dos comandos, usado pelo léxico para sugerir correções.
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Caminho & Conteúdo \\
+\midrule
+\cod{internal/sintatico/lexico.l} & especificação léxica (entrada do golex) \\
+\cod{internal/sintatico/sintatico.y} & especificação sintática (entrada do goyacc) \\
+\cod{internal/sintatico/lexico.go}, \cod{sintatico.go} & código gerado (AFD léxico e parser LALR) \\
+\cod{internal/sintatico/sintatico.output} & estados e ações do autômato LALR (gerado) \\
+\cod{internal/ast} & nós da árvore sintática, impressão em texto e em DOT \\
+\cod{internal/semantico} & tabela de símbolos, escopos e regras semânticas \\
+\cod{internal/analisador} & integração das fases, saída e bateria de exemplos \\
+\cod{internal/diagnostico} & posições, erros e avisos de todas as fases \\
+\cod{cmd/analisador} & executável: \cod{analisador programa.alex} \\
+\cod{exemplos/} & \NumExemplos{} programas de exemplo (\NumValidos{} válidos, \NumInvalidos{} inválidos) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\section{A linguagem Alex}\label{sec:linguagem}
+
+Alex é uma linguagem de \emph{scripts} para a central de automação da etapa 2.
+O nome é inspirado na Alexa, a assistente de voz da Amazon, que também comanda
+os dispositivos da casa por frases curtas como \cod{LIGAR LUZ SALA}. Um programa é uma sequência de comandos; o exemplo a seguir
+(\cod{exemplos/validos/01\_termostato.alex}) liga o ventilador quando a sala
+está quente e ocupada:
+
+\VerbatimInput[numbers=left,fontsize=\small,frame=single]{gerado/fonte_validos_01_termostato.txt}
+
+\begin{itemize}
+  \item \textbf{Tipos:} \cod{inteiro} (64 bits) e \cod{logico}
+    (\cod{verdadeiro}/\cod{falso}).
+  \item \textbf{Declarações:} \cod{inteiro x;} ou \cod{inteiro x = expressão;},
+    uma variável por declaração.
+  \item \textbf{Atribuição:} \cod{x = expressão;}.
+  \item \textbf{Expressões:} aritméticas (\cod{+ - * /} e \cod{-} unário),
+    relacionais (\cod{== != < <= > >=}) e lógicas (\cod{e ou nao}), com
+    parênteses.
+  \item \textbf{Controle:} \cod{se (cond) \{...\}}, opcionalmente seguido de
+    \cod{senao \{...\}} ou \cod{senao se ...}, e \cod{enquanto (cond) \{...\}}.
+    Blocos \cod{\{ \}} soltos também são permitidos.
+  \item \textbf{Acionamento:} \cod{LIGAR VENTILADOR SALA E DESLIGAR LUZ SALA;}.
+    A sequência de comandos é exatamente uma cadeia da linguagem regular $L$ da
+    etapa 2: \cod{AÇÃO DISPOSITIVO LOCAL}, encadeados pelo conector \cod{E}.
+  \item \textbf{Comentários:} de \cod{//} até o fim da linha.
+\end{itemize}
 
 \paragraph{Decisões de projeto.}
 \begin{enumerate}
-  \item \textbf{Alfabeto em nível de palavras.} Cada palavra-chave é um único
-    símbolo de $\Sigma$. Assim, o autômato tem só \NumEstados{} estados; se o
-    alfabeto fosse de letras, seriam necessários dezenas de estados apenas
-    para soletrar as palavras, sem nenhum ganho didático.
-  \item \textbf{Léxico separado do autômato.} Um analisador léxico separa a
-    entrada por espaços em branco e traduz cada palavra no símbolo de
-    $\Sigma$ correspondente. O léxico \emph{apenas traduz}: quem decide se a
-    cadeia pertence a $L$ é o autômato. O léxico só recusa uma entrada quando
-    ela contém uma palavra que não é símbolo de $\Sigma$, isto é, quando a
-    entrada nem sequer é uma cadeia de $\Sigma^*$ (e, como $L \subseteq
-    \Sigma^*$, não pode estar em $L$).
-  \item \textbf{Maiúsculas e minúsculas são diferentes.} Os símbolos de
-    $\Sigma$ são escritos em maiúsculas; \sym{ligar} não é o símbolo
-    \sym{LIGAR}. Entradas em minúsculas são rejeitadas, e a mensagem de erro
-    sugere a forma correta. Essa escolha mantém a correspondência exata entre
-    o que se digita e os símbolos do alfabeto.
-  \item \textbf{A linguagem é sintática, não semântica.} Não restringimos quais
-    dispositivos existem em quais cômodos: \sym{LIGAR PORTAO SALA} pertence a
-    $L$, embora provavelmente não haja um portão na sala. Essas restrições
-    dependem de cada casa e pertencem a uma etapa posterior (verificação
-    semântica, consultando a configuração da residência). Elas poderiam ser
-    incorporadas à linguagem sem perder a regularidade, já que o número de
-    combinações é finito, mas o autômato cresceria: exigir, por exemplo, que
-    \sym{PORTAO} só apareça com \sym{GARAGEM} obrigaria a dividir o estado
-    ``dispositivo lido'' em dois.
-  \item \textbf{Sem acentos.} O dispositivo portão é escrito \sym{PORTAO},
-    evitando problemas de codificação na digitação.
+  \item \textbf{Maiúsculas e minúsculas são diferentes}, como na etapa 2. As
+    palavras-chave são minúsculas (\cod{se}, \cod{enquanto}) e os comandos de
+    automação continuam em maiúsculas (\cod{LIGAR}). Por isso o \cod{e} lógico
+    e o conector \cod{E} dos comandos são tokens diferentes. As mensagens de erro
+    sugerem a forma certa quando alguém escreve \cod{ligar} ou \cod{SE}.
+  \item \textbf{Chaves obrigatórias} em \cod{se}, \cod{senao} e \cod{enquanto}.
+    Isso elimina a ambiguidade do ``\emph{senão pendurado}'' (\emph{dangling
+    else}) na própria gramática, sem regras de desempate.
+  \item \textbf{Relacionais não associam}: \cod{a < b < c} é erro sintático, porque
+    comparar um \cod{logico} com um \cod{inteiro} não teria sentido.
+  \item \textbf{Identificadores ASCII} (\cod{[a-zA-Z\_][a-zA-Z0-9\_]*}): letras
+    acentuadas só aparecem em comentários. Isso evita ambiguidade de
+    normalização Unicode e mantém o AFD do léxico pequeno.
+  \item \textbf{Sem execução}: o objetivo é a análise; o programa não é
+    interpretado. Os valores iniciais, portanto, só importam para os tipos.
 \end{enumerate}
 
 % =====================================================================
-\section{Alfabeto}\label{sec:alfabeto}
+\section{Análise léxica com o golex}\label{sec:lexico}
 
-O alfabeto da linguagem tem \NumSimbolos{} símbolos, agrupados por classe:
-\input{gerado/sigma}
+\subsection{Tokens}
 
-A Tabela~\ref{tab:alfabeto} descreve o significado de cada símbolo.
+O léxico reconhece os \NumTokens{} tokens da Tabela~\ref{tab:tokens}. A coluna
+``Na GLC'' mostra como cada token aparece na gramática: terminais de lexema
+fixo em \tm{fonte monoespaçada} e classes de tokens (que representam muitos
+lexemas) em \tc{MAIÚSCULAS}.
 
-\begin{table}[htbp]
-  \centering
-  \caption{Símbolos de $\Sigma$.}\label{tab:alfabeto}
-  \input{gerado/alfabeto}
-\end{table}
+\input{gerado/tokens}
 
-Uma \emph{cadeia} sobre $\Sigma$ é uma sequência finita de símbolos; o
-comprimento $|w|$ conta símbolos (palavras), não letras. Por exemplo,
-$|\sym{LIGAR LUZ SALA}| = 3$. A cadeia vazia é denotada por $\varepsilon$.
-Na entrada digitada, os símbolos são separados por um ou mais espaços em
-branco; espaços extras no início, no meio ou no fim são ignorados pelo léxico.
+\subsection{Como o golex funciona}
+
+O arquivo \cod{lexico.l} (Apêndice~\ref{ap:lex}) segue o formato do lex: uma
+seção de definições (macros como \cod{\{id\}}), uma seção de regras
+(\emph{padrão} $\rightarrow$ \emph{ação em Go}) e um trecho final. O golex
+converte as expressões regulares em um \textbf{AFD} e o escreve como código Go
+com \cod{goto} entre estados: é o mesmo modelo de autômato da etapa 2, só que
+agora gerado automaticamente e sobre caracteres, não sobre palavras.
+
+\begin{itemize}
+  \item \textbf{Casamento mais longo.} O AFD continua lendo enquanto houver
+    transição; por isso \cod{<=} é um token só, e não \cod{<} seguido de
+    \cod{=}, e \cod{sensor} é um identificador, e não a palavra-chave \cod{se}
+    seguida de \cod{nsor}.
+  \item \textbf{Prioridade pela ordem.} Quando duas regras casam o mesmo texto,
+    vale a primeira. As palavras-chave vêm antes de \cod{\{id\}}, então
+    \cod{se} é \tm{se}.
+  \item \textbf{Lookahead de um caractere.} No código gerado, a macro \cod{\%yyc}
+    é o caractere atual e \cod{\%yyn} avança para o próximo. Ao aceitar um token,
+    o caractere atual já é o primeiro depois dele.
+  \item \textbf{Unicode por classes.} O AFD do golex trabalha com 8 bits. O
+    léxico entrega ao autômato a \emph{classe} de cada caractere: ASCII passa
+    como é, e qualquer caractere fora do ASCII vira o byte \cod{0x80}. O
+    lexema guardado continua sendo o texto original, e as colunas contam
+    caracteres, não bytes.
+\end{itemize}
+
+\subsection{Erros léxicos e recuperação}
+
+O léxico nunca para no primeiro erro: ele registra o problema com a posição e
+continua. Caracteres inválidos são descartados. Nos outros casos o léxico
+entrega um token ``consertado'', para que a análise sintática prossiga sem erros
+em cascata: \cod{30graus} vira um \tc{NUM}, e \cod{\&\&} vira o \tm{e}.
+
+\input{gerado/regras_lexicas}
 
 % =====================================================================
-\section{Exemplos de cadeias válidas e inválidas}\label{sec:exemplos}
+\section{Análise sintática com o goyacc}\label{sec:sintatico}
 
-A bateria de exemplos tem \NumCasos{} cadeias: \NumValidas{} válidas e
-\NumInvalidas{} inválidas. Ela é definida uma única vez no código
-(\texttt{internal/reconhecedor/bateria.go}) e usada pelos testes automatizados,
-pelo comando \texttt{testar} e por estas tabelas. Os números (\#) são os mesmos
-da saída do \texttt{testar} (Seção~\ref{sec:testes}). Nas tabelas, o símbolo
-\textvisiblespace{} indica um espaço em branco.
+\subsection{Gramática livre de contexto}\label{sec:glc}
 
-\input{gerado/exemplos_validos}
+A gramática a seguir foi lida pelo programa do próprio \cod{sintatico.y}
+(Apêndice~\ref{ap:yacc}), o mesmo arquivo de que o goyacc gera o parser; não
+existe uma segunda cópia que possa ficar desatualizada. A CLI imprime a mesma
+gramática em texto com \cod{analisador gramatica}.
 
-Nas cadeias inválidas, o motivo é produzido pelo programa a partir do traço de
-execução do AFD: se o autômato caiu no estado de erro, o motivo diz em que
-estado isso aconteceu e o que era esperado; se ele leu tudo mas parou em um
-estado não final, o motivo diz o que faltou.
-
-\input{gerado/exemplos_invalidos}
-
-% =====================================================================
-\section{Gramática da linguagem}\label{sec:gramatica}
-
-\subsection{Definição formal}
-
-A linguagem é gerada pela gramática regular linear à direita
 \input{gerado/gramatica}
 
-Cada variável representa ``o que ainda falta ler'':
-$S$ espera o início de um comando (uma ação);
-$D$ espera um dispositivo;
-$L$ espera um local;
-$C$ indica um comando completo, que pode terminar ($C \rightarrow \varepsilon$)
-ou continuar com o conector ($C \rightarrow \sym{E}\,S$).
-Todas as produções têm a forma $A \rightarrow a\,B$ ou $A \rightarrow
-\varepsilon$, logo $G$ é linear à direita e, portanto, regular.
+\paragraph{Precedência pela estrutura da gramática.} Em vez das diretivas
+\cod{\%left}/\cod{\%right}, cada nível de precedência é um não terminal, do mais
+fraco para o mais forte:
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+Não terminal & Operadores & Associatividade \\
+\midrule
+\nt{expr} & \tm{ou} & à esquerda (\nt{expr} $\rightarrow$ \nt{expr} \tm{ou} \nt{expr\_e}) \\
+\nt{expr\_e} & \tm{e} & à esquerda \\
+\nt{expr\_nao} & \tm{nao} (prefixo) & --- \\
+\nt{expr\_rel} & \tm{== != < <= > >=} & não associa (no máximo um operador) \\
+\nt{expr\_soma} & \tm{+ -} & à esquerda \\
+\nt{expr\_mult} & \tm{* /} & à esquerda \\
+\nt{expr\_unaria} & \tm{-} (prefixo) & --- \\
+\nt{primario} & \tc{ID}, \tc{NUM}, \tm{verdadeiro}, \tm{falso}, \tm{( )} & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+A recursão à esquerda (\nt{expr\_soma} $\rightarrow$ \nt{expr\_soma} \tm{+}
+\nt{expr\_mult}) gera árvores que associam à esquerda e é a forma mais
+eficiente para um parser LR, porque a pilha não cresce com o tamanho da
+expressão. Com essa gramática, o goyacc constrói a tabela LALR(1) com
+\textbf{\NumEstadosLALR{} estados} e relata \textbf{\NumConflitosSR{} conflitos
+empilha/reduz e \NumConflitosRR{} reduz/reduz}: a gramática é LALR(1) e,
+portanto, não ambígua.
 
-\paragraph{Forma sem produções vazias.}
-Alguns livros definem gramáticas regulares sem produções $A \rightarrow
-\varepsilon$ (exceto, eventualmente, para o símbolo inicial). Como
-$\varepsilon \notin L$, basta trocar cada $A \rightarrow a\,C$ por
-$A \rightarrow a\,C \mid a$ e remover $C \rightarrow \varepsilon$. O programa
-faz essa transformação e obtém a gramática equivalente
-\input{gerado/gramatica_sem_epsilon}
-Usamos a versão com $C \rightarrow \varepsilon$ porque ela corresponde
-diretamente ao autômato (Seção~\ref{sec:equivalencia}).
+\paragraph{O token \tc{FIM}.} O fim do arquivo é um terminal explícito
+(\nt{programa} $\rightarrow$ \nt{lista\_cmd} \tc{FIM}). Sem ele, o estado
+depois de \nt{lista\_cmd} no escopo global teria a redução padrão
+\nt{programa} $\rightarrow$ \nt{lista\_cmd}. O yacc aplica reduções padrão
+\emph{antes} de detectar um erro, então um token inválido no início de um
+comando global (como um \tm{\}} sobrando) primeiro reduziria \nt{programa},
+tiraria da pilha o estado que sabe se recuperar e abortaria a análise. Com o
+\tc{FIM} explícito, esse estado não tem redução, e o erro é detectado ainda
+nele.
 
-\subsection{Derivação de uma cadeia}
+\subsection{Recuperação de erros com o token \texorpdfstring{\cod{error}}{error}}
 
-A derivação mais à esquerda de
-\sym{LIGAR LUZ SALA E DESLIGAR TV QUARTO}, calculada pelo programa, é
-(à direita, a produção aplicada em cada passo):
-\input{gerado/derivacao}
+O yacc reserva o terminal especial \textbf{error} para produções de
+recuperação. Quando encontra um token que não pode ser lido, o parser
+(1)~relata o erro; (2)~desempilha estados até achar um que aceite
+\textbf{error}; (3)~empilha \textbf{error} e descarta tokens da entrada até
+encontrar um que possa vir em seguida. Para não relatar erros em cascata, um
+novo erro só é relatado depois que três tokens forem lidos com sucesso. A
+gramática tem \NumRecuperacao{} produções de recuperação, que não fazem parte
+de $L(G)$:
+\begin{center}
+\input{gerado/recuperacao}
+\end{center}
+A regra \nt{cmd} $\rightarrow$ \textbf{error}\ \tm{;} descarta o comando com
+erro até o próximo \tm{;}; a de \nt{bloco} sincroniza no \tm{\}} que fecha o
+bloco, para que um erro dentro de um bloco não desmonte a estrutura de fora; e
+a de \nt{programa} trata um erro que só é percebido no fim do arquivo (como o
+\tm{;} que faltou no último comando). O trecho descartado vira um nó
+\cod{<erro sintático: trecho descartado>} na árvore. Se o fim do arquivo chega
+durante a recuperação dentro de um bloco aberto (falta de \tm{\}}), não há como
+se sincronizar: o parser para e não há árvore.
 
-\subsection{Expressão regular equivalente}
-
-Usando $+$ para união e $^*$ para o fecho de Kleene, a linguagem é descrita por
-\input{gerado/expressao}
-Os testes conferem que essa expressão, a gramática e o autômato aceitam
-exatamente as mesmas cadeias (Seção~\ref{sec:equivalencia}).
+\paragraph{Mensagens.} O parser gerado informa só ``\emph{unexpected X,
+expecting A or B}'' (no máximo quatro tokens esperados, como o Bison). A função
+\cod{Error} traduz essa mensagem, descreve os tokens pelo significado
+(``um local (SALA, QUARTO, COZINHA ou GARAGEM)'') e acrescenta dicas: quando
+falta um \tm{;} no fim de uma linha, o erro aponta para o fim daquela linha, e
+não para o começo da seguinte; quando faltam operandos, diz ``esperava uma
+expressão depois de \tm{*}''; e sugere maiúsculas ou minúsculas quando um
+comando ou uma palavra-chave foi digitado com a caixa errada.
 
 % =====================================================================
-\section{Autômato finito}\label{sec:automato}
+\section{Árvore sintática}\label{sec:arvore}
 
-\subsection{Definição formal}
+As ações semânticas de \cod{sintatico.y} constroem uma \textbf{árvore
+sintática abstrata} (AST). As produções que só fixam precedência
+(\nt{expr\_e} $\rightarrow$ \nt{expr\_nao}, \dots) não têm ação: o goyacc copia
+o valor de \$1 para \$\$, e o nó do filho sobe sem criar um nó intermediário.
+Por isso a AST guarda a estrutura da derivação (a precedência está na forma da
+árvore) sem as cadeias de não terminais unitários.
 
-O reconhecedor é o AFD $M = (Q, \Sigma, \delta, q_0, F)$ com
-\input{gerado/quintupla}
-
-A Tabela~\ref{tab:estados} resume o papel de cada estado.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Estados do AFD.}\label{tab:estados}
-  \input{gerado/estados}
-\end{table}
-
-O estado $q_{\mathrm{erro}}$ torna explícito o que acontece quando uma
-transição ``não faz sentido'' (por exemplo, ler \sym{SALA} logo no início):
-o autômato vai para $q_{\mathrm{erro}}$ e fica lá até o fim da leitura. Com ele,
-$\delta$ é uma função \emph{total}, como exige a definição de AFD.
-
-\subsection{Tabela de transição}
-
-A Tabela~\ref{tab:transicao} é a tabela completa de $\delta$, gerada a partir
-do autômato implementado. As \NumSimbolos{} transições úteis estão em negrito;
-as demais (em cinza) levam ao estado de erro.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Função de transição $\delta$ ($\rightarrow$ indica o estado
-    inicial e $*$ o estado final).}\label{tab:transicao}
-  \input{gerado/tabela_transicao}
-\end{table}
-
-\subsection{Diagrama de estados}
-
-A Figura~\ref{fig:automato} foi desenhada pelo Graphviz a partir do arquivo DOT
-exportado pelo programa. Setas com vários rótulos agrupam símbolos que levam ao
-mesmo destino; as setas tracejadas resumem as transições para o estado de erro,
-e o laço $\Sigma$ em $q_{\mathrm{erro}}$ indica que ele nunca é abandonado.
+A Figura~\ref{fig:arvore} mostra a árvore do programa da
+Seção~\ref{sec:linguagem}, desenhada pelo Graphviz a partir do DOT exportado
+pelo programa. Cada nó traz a posição (linha:coluna) do token que o originou;
+nas expressões, o tipo calculado pela análise semântica aparece depois de
+``:''.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figuras/automato.pdf}
-  \caption{Diagrama de estados do AFD $M$. O círculo duplo indica o estado
-    final $q_3$.}\label{fig:automato}
+  \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{figuras/arvore.pdf}
+  \caption{Árvore sintática anotada de \cod{01\_termostato.alex}.}\label{fig:arvore}
 \end{figure}
 
-\subsection{Traços de execução}
+A precedência fica visível na árvore do exemplo \cod{04\_expressoes.alex}: em
+\cod{2 + 3 * 4} a multiplicação está abaixo da soma, em \cod{20 - 5 - 3} a
+primeira subtração está abaixo da segunda (associatividade à esquerda), e em
+\cod{nao a > b e c != d ou falso} o \tm{ou} fica na raiz.
 
-O traço de execução registra, a cada símbolo lido, o estado atual, o símbolo e
-o próximo estado. A cadeia é aceita se, e somente se, o estado alcançado ao
-final pertence a $F$. A Tabela~\ref{tab:traco-aceita} mostra uma cadeia aceita
-e a Tabela~\ref{tab:traco-rejeitada}, uma rejeitada; os traços são os mesmos
-impressos pelo comando \texttt{rastrear}.
-
-\input{gerado/traco_aceita}
-\input{gerado/traco_rejeitada}
-
-Na cadeia rejeitada, o segundo \sym{E} chega quando o autômato está em $q_0$,
-que espera uma ação. O AFD vai para $q_{\mathrm{erro}}$ e continua lendo o resto
-da cadeia sem sair de lá.
-
-\subsection{Minimalidade e custo}
-
-O AFD é mínimo. Todos os estados são alcançáveis a partir de $q_0$, e quaisquer
-dois estados são \emph{distinguíveis}, isto é, existe uma cadeia aceita a
-partir de um e rejeitada a partir do outro:
-$\varepsilon$ separa $q_3$ (final) dos demais;
-\sym{SALA} é aceita a partir de $q_2$ e rejeitada a partir de $q_0$, $q_1$ e
-$q_{\mathrm{erro}}$;
-\sym{LUZ SALA} é aceita a partir de $q_1$ e rejeitada a partir de $q_0$ e
-$q_{\mathrm{erro}}$;
-\sym{LIGAR LUZ SALA} é aceita a partir de $q_0$ e rejeitada a partir de
-$q_{\mathrm{erro}}$. Pelo teorema de Myhill--Nerode, nenhum AFD completo para
-$L$ tem menos de \NumEstados{} estados.
-
-O reconhecimento faz uma consulta à tabela por símbolo: o tempo é $O(n)$ para
-uma cadeia de $n$ símbolos, e a memória usada é constante (apenas o estado
-atual), independentemente do tamanho da entrada.
+\VerbatimInput[fontsize=\footnotesize,frame=single]{gerado/expressoes.txt}
 
 % =====================================================================
-\section{Equivalência entre a gramática e o autômato}\label{sec:equivalencia}
+\section{Análise semântica}\label{sec:semantica}
 
-A gramática $G$ e o autômato $M$ descrevem a mesma linguagem. A ligação entre
-eles é a construção clássica AFD $\leftrightarrow$ gramática linear à direita:
+\subsection{Tabela de símbolos}
+
+A tabela de símbolos é uma \textbf{árvore de escopos}. O escopo global é
+aberto no início, e cada bloco \tm{\{ \}} abre um escopo filho do escopo em que
+está. Durante a análise, a tabela funciona como uma pilha (o escopo atual e
+seus ancestrais); ao final, ela guarda todos os escopos e símbolos para
+exibição. Cada \textbf{símbolo} registra:
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Campo & Significado \\
+\midrule
+nome & o identificador \\
+tipo & \cod{inteiro} ou \cod{logico} \\
+escopo & \cod{global} ou o tipo do bloco e a posição do \tm{\{}, como \cod{enquanto@6:31} \\
+nível & profundidade do escopo (0 no global) \\
+declarada em & linha:coluna do nome na declaração \\
+usada & se o valor é lido em alguma expressão, e quantas vezes \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+As operações são: \textbf{Abrir}(tipo, posição) empilha um escopo;
+\textbf{Fechar} desempilha (os símbolos saem de vista, mas ficam na tabela);
+\textbf{Declarar}(nome, tipo, posição) insere no escopo atual e devolve o
+símbolo existente se o nome já está \emph{neste} escopo; \textbf{Buscar}(nome)
+procura do escopo atual para fora e devolve a declaração mais interna visível.
+Cada escopo usa um mapa (\emph{hash}), então declarar custa $O(1)$ e buscar
+custa $O(p)$, em que $p$ é a profundidade de aninhamento.
+
+O exemplo \cod{03\_escopos.alex} tem blocos aninhados e uma variável
+\cod{brilho} que esconde outra de mesmo nome:
+
+\VerbatimInput[numbers=left,fontsize=\small,frame=single]{gerado/fonte_validos_03_escopos.txt}
+
+A tabela produzida pelo analisador mostra as duas variáveis \cod{brilho}, cada
+uma no seu escopo, e a árvore de escopos:
+
+\VerbatimInput[fontsize=\footnotesize,frame=single]{gerado/escopos.txt}
+
+\subsection{Regras semânticas}
+
+A análise percorre a árvore uma vez, na ordem do código, então uma variável só
+pode ser usada depois da sua declaração. As regras são as da
+Tabela~\ref{tab:regras-semanticas}; as mensagens foram geradas pelo analisador
+para os trechos mostrados.
+
+\input{gerado/regras_semanticas}
+
+A verificação de tipos (regra S3) usa a tabela abaixo. O tipo do resultado de
+um operador depende só do operador: mesmo com um operando errado,
+\cod{x + verdadeiro} é \cod{inteiro}, e o erro não se propaga para a expressão
+de fora.
+
+\begin{center}
+\input{gerado/tipos}
+\end{center}
+
+\paragraph{Decisões.}
 \begin{itemize}
-  \item cada estado útil vira uma variável: $q_0 \mapsto S$, $q_1 \mapsto D$,
-    $q_2 \mapsto L$, $q_3 \mapsto C$ (o estado de erro não gera variável);
-  \item o estado inicial vira a variável inicial ($q_0 \mapsto S$);
-  \item cada transição $\delta(p, a) = q$ (com $q \neq q_{\mathrm{erro}}$)
-    vira a produção $X_p \rightarrow a\,X_q$;
-  \item cada estado final $q \in F$ vira a produção $X_q \rightarrow
-    \varepsilon$.
+  \item \textbf{Inicializador antes da declaração.} Em \cod{inteiro x = x + 1;}
+    o valor inicial é analisado antes de \cod{x} entrar na tabela, então o
+    \cod{x} da direita é outro (ou não existe, e então é S1).
+  \item \textbf{Sombreamento é permitido.} Declarar em um bloco interno um nome
+    que existe fora não é erro: a nova variável esconde a externa até o fim do
+    bloco. Só a redeclaração no \emph{mesmo} escopo é S2.
+  \item \textbf{Atribuir não é usar.} O aviso A1 olha só para leituras: uma
+    variável que só recebe valores continua ``nunca usada''.
+  \item \textbf{Sem cascata.} Uma variável não declarada recebe o tipo
+    ``desconhecido'', que é compatível com tudo; assim, \cod{se (z)} com
+    \cod{z} não declarada gera só S1, e não também S4.
+  \item \textbf{A semântica só roda sobre uma árvore correta.} Se houver erros
+    léxicos ou sintáticos, a árvore foi ``consertada'' pela recuperação, e
+    analisá-la produziria erros falsos (uma declaração descartada geraria S1 em
+    todos os usos). Nesse caso a tabela de símbolos não é construída.
 \end{itemize}
-A Tabela~\ref{tab:correspondencia}, gerada pelo programa, lista a
-correspondência completa: são \NumSimbolos{} transições úteis mais um estado
-final, totalizando as \NumProducoes{} produções de $G$.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Correspondência entre transições do AFD e produções da gramática.}\label{tab:correspondencia}
-  \input{gerado/correspondencia}
-\end{table}
-
-\paragraph{Por que a construção funciona.}
-Por indução no comprimento de $w$, vale: $\delta^*(q_0, w) = q$ se e somente
-se $S \Rightarrow^* w\,X_q$. Para $w = \varepsilon$, ambos os lados dizem
-$q = q_0$ e $X_q = S$. No passo indutivo, se $\delta^*(q_0, w) = p$ e
-$\delta(p, a) = q$, então $S \Rightarrow^* w\,X_p \Rightarrow w\,a\,X_q$ usando
-a produção $X_p \rightarrow a\,X_q$, e vice-versa. Logo
-$w \in L(M) \iff \delta^*(q_0, w) \in F \iff S \Rightarrow^* w\,X_q$ com
-$X_q \rightarrow \varepsilon \iff S \Rightarrow^* w \iff w \in L(G)$.
-Comparando a derivação da Seção~\ref{sec:gramatica} com o traço da
-Tabela~\ref{tab:traco-aceita}, vê-se a mesma sequência:
-$S, D, L, C, S, D, L, C$ corresponde a $q_0, q_1, q_2, q_3, q_0, q_1, q_2,
-q_3$.
-
-\paragraph{Verificação automática.}
-Os testes do pacote \texttt{internal/gramatica} conferem a equivalência de
-duas formas:
-\begin{enumerate}
-  \item a gramática escrita à mão no código é \emph{idêntica} à obtida
-    aplicando a construção acima ao AFD implementado;
-  \item o AFD, a gramática, a gramática sem $\varepsilon$ e a expressão
-    regular dão a mesma resposta para \emph{todas} as cadeias de $\Sigma^*$
-    com até 4 símbolos ($1 + 11 + 11^2 + 11^3 + 11^4 = 16\,105$ cadeias) e
-    para 5\,000 cadeias aleatórias mais longas.
-\end{enumerate}
 
 % =====================================================================
-\section{Testes realizados}\label{sec:testes}
+\section{O parser LALR como autômato com pilha}\label{sec:pilha}
 
-Os testes automatizados (\texttt{go test ./...}) são \emph{table-driven}: cada
-teste percorre uma tabela de casos. Eles cobrem:
+Na etapa 2 vimos três reconhecedores: o AFD (memória constante), o argumento
+do Lema do Bombeamento mostrando que blocos aninhados exigem memória
+ilimitada, e um reconhecedor com pilha para \cod{ABRE}$^n$ $w$
+\cod{FECHA}$^n$. Na etapa 3 os dois modelos aparecem, agora gerados por
+ferramentas:
+
+\begin{center}
+\small
+\begin{tabular}{p{3.1cm}p{5.5cm}p{5.5cm}}
+\toprule
+ & Etapa 2 & Etapa 3 \\
+\midrule
+Autômato finito & AFD de 5 estados sobre palavras, escrito à mão & AFD do léxico, gerado pelo golex a partir de expressões regulares \\
+Autômato com pilha & pilha de \cod{ABRE} conferida pelos \cod{FECHA} & parser LALR(1) com \NumEstadosLALR{} estados, gerado pelo goyacc a partir da GLC \\
+Linguagem & regular ($L$) e livre de contexto ($L_{\mathrm{bloco}}$) & regular (tokens) e livre de contexto (programas) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O parser LR é um \textbf{autômato com pilha determinístico}. A pilha guarda
+estados do autômato LALR (cada um resume o que já foi lido) e a entrada é a
+sequência de tokens. Há duas ações: \textbf{empilhar} (\emph{shift}) lê um
+token e empilha um estado; \textbf{reduzir} por $A \rightarrow \alpha$
+desempilha $|\alpha|$ estados e empilha o estado de desvio (\emph{goto}) por
+$A$. A entrada é aceita quando a pilha contém só \nt{programa} e o próximo
+token é o fim (\$). A Tabela~\ref{tab:rastreio} foi gerada executando o mesmo
+algoritmo do parser, com as mesmas tabelas que o goyacc gerou, sobre
+\EntradaRastreio{}. É a versão em Alex da cadeia
+\cod{ABRE ABRE LIGAR LUZ SALA FECHA FECHA} da etapa 2: cada \tm{\{} é
+empilhado e fica na pilha até que o \tm{\}} correspondente permita reduzir
+\nt{bloco} $\rightarrow$ \tm{\{} \nt{lista\_cmd} \tm{\}}. A pilha cresce com a
+profundidade do aninhamento, que é exatamente a memória ilimitada que um AFD
+não tem.
+
+\input{gerado/rastreio}
+
+O arquivo \cod{sintatico.output}, gerado pelo goyacc, descreve cada estado
+pelos seus itens LR (o ponto marca até onde a produção foi reconhecida) e pelas
+ações. Abaixo, o estado 2 (escopo global), o estado 4 (depois de empilhar
+\textbf{error}), o estado 17 (logo depois de um \tm{\{}, com a redução padrão
+de \nt{lista\_cmd} $\rightarrow$ $\varepsilon$) e o estado 31 (dentro de um
+bloco, com a ação de \textbf{error} usada na recuperação):
+
+\VerbatimInput[fontsize=\footnotesize,frame=single]{gerado/estados_lalr.txt}
+
+% =====================================================================
+\section{Exemplos de execução}\label{sec:execucao}
+
+\subsection{Programa válido: saída completa}
+
+A saída completa de \cod{analisador} para o programa da
+Seção~\ref{sec:linguagem} tem as quatro partes pedidas: os tokens com
+linha:coluna, a árvore sintática anotada, a tabela de símbolos (com a árvore
+de escopos) e os erros e avisos. O código de saída é 0 (programa aceito).
+
+\VerbatimInput[fontsize=\footnotesize,frame=single]{gerado/saida_completa.txt}
+
+\subsection{Programa aceito com avisos}
+
+\VerbatimInput[numbers=left,fontsize=\small,frame=single]{gerado/fonte_validos_05_aviso_nao_usada.txt}
+\VerbatimInput[fontsize=\footnotesize,frame=single]{gerado/erros_validos_05_aviso_nao_usada.txt}
+
+\subsection{Erros léxicos}
+
+\VerbatimInput[numbers=left,fontsize=\small,frame=single]{gerado/fonte_invalidos_01_lexico.txt}
+\VerbatimInput[fontsize=\footnotesize,frame=single]{gerado/erros_invalidos_01_lexico.txt}
+
+\subsection{Erros sintáticos e recuperação}
+
+Os seis erros sintáticos abaixo são relatados em uma única execução. Depois de
+cada um o parser se sincroniza no próximo \tm{;} ou \tm{\}} e continua.
+
+\VerbatimInput[numbers=left,fontsize=\small,frame=single]{gerado/fonte_invalidos_02_sintatico.txt}
+\VerbatimInput[fontsize=\footnotesize,frame=single]{gerado/erros_invalidos_02_sintatico.txt}
+
+A árvore construída mostra onde cada trecho foi descartado; as declarações e o
+\cod{se} corretos foram preservados:
+
+\VerbatimInput[fontsize=\footnotesize,frame=single]{gerado/arvore_recuperada.txt}
+
+Quando faltam \tm{\}} no fim do arquivo, a recuperação não tem onde se
+sincronizar, e a análise sintática é interrompida:
+
+\VerbatimInput[numbers=left,fontsize=\small,frame=single]{gerado/fonte_invalidos_03_sintatico_fim.txt}
+\VerbatimInput[fontsize=\footnotesize,frame=single]{gerado/erros_invalidos_03_sintatico_fim.txt}
+
+\subsection{Erros semânticos}
+
+\paragraph{S1: variável não declarada.}
+\VerbatimInput[numbers=left,fontsize=\small,frame=single]{gerado/fonte_invalidos_04_semantico_nao_declarada.txt}
+\VerbatimInput[fontsize=\footnotesize,frame=single]{gerado/erros_invalidos_04_semantico_nao_declarada.txt}
+
+\paragraph{S2: redeclaração no mesmo escopo.}
+\VerbatimInput[numbers=left,fontsize=\small,frame=single]{gerado/fonte_invalidos_05_semantico_redeclaracao.txt}
+\VerbatimInput[fontsize=\footnotesize,frame=single]{gerado/erros_invalidos_05_semantico_redeclaracao.txt}
+
+\paragraph{S3: tipos incompatíveis.}
+\VerbatimInput[numbers=left,fontsize=\small,frame=single]{gerado/fonte_invalidos_06_semantico_tipos.txt}
+\VerbatimInput[fontsize=\footnotesize,frame=single]{gerado/erros_invalidos_06_semantico_tipos.txt}
+
+\paragraph{S4: condição que não é lógica.}
+\VerbatimInput[numbers=left,fontsize=\small,frame=single]{gerado/fonte_invalidos_07_semantico_condicao.txt}
+\VerbatimInput[fontsize=\footnotesize,frame=single]{gerado/erros_invalidos_07_semantico_condicao.txt}
+
+% =====================================================================
+\section{Testes}\label{sec:testes}
+
+Os testes automatizados (\cod{go test ./...}) são \emph{table-driven} e cobrem:
 \begin{itemize}
-  \item \textbf{léxico} (\texttt{internal/lexico}): espaços, tabs e quebras de
-    linha; palavra desconhecida; minúsculas com sugestão; alfabeto estendido;
-  \item \textbf{AFD genérico} (\texttt{internal/automato/afd\_test.go}): um AFD
-    de brinquedo independente da linguagem, o traço de execução, o estado de
-    erro como armadilha e a totalidade de $\delta$;
-  \item \textbf{linguagem} (\texttt{internal/automato/comandos\_test.go}): as
-    \NumCasos{} cadeias da bateria, conferindo o resultado e o \emph{tipo} de
-    erro, e que a bateria tem ao menos 10 válidas, 10 inválidas e todos os
-    tipos de erro;
-  \item \textbf{gramática} (\texttt{internal/gramatica}): equivalência com o
-    AFD e com a expressão regular, e derivação;
-  \item \textbf{extensão não regular} (\texttt{internal/blocos}): reconhecimento
-    com pilha, inclusive com 1\,000 níveis de aninhamento.
+  \item \textbf{léxico} (\cod{internal/sintatico/lexico\_test.go}): tokens,
+    casamento mais longo, palavras-chave como prefixo de identificadores,
+    comentários, posições com tabulação, \cod{\textbackslash r\textbackslash n},
+    acentos e BOM, cada código de erro léxico e a recuperação, e a
+    correspondência entre os comandos e o alfabeto $\Sigma$ da etapa 2;
+  \item \textbf{parser} (\cod{sintatico\_test.go}): precedência e
+    associatividade de todos os operadores, programas válidos, erros
+    sintáticos com posição e mensagem, recuperação com vários erros, a
+    gramática lida do \cod{.y} conferida contra as tabelas do parser gerado
+    (comprimento e não terminal de cada regra), ausência de símbolos inúteis,
+    e o rastreador LR aceitando exatamente o que o parser aceita;
+  \item \textbf{semântica} (\cod{internal/semantico}): cada regra em casos
+    positivos e negativos, sombreamento, a tabela de símbolos e a árvore de
+    escopos, a pilha de escopos e a anotação de tipos;
+  \item \textbf{programas de exemplo} (\cod{internal/analisador}): os
+    \NumExemplos{} arquivos de \cod{exemplos/} com os diagnósticos esperados
+    (código e linha:coluna), a garantia de que todo arquivo da pasta está na
+    bateria e de que todo código de erro é exercitado por algum exemplo;
+  \item \textbf{CLI} (\cod{cmd/analisador}): os códigos de saída 0, 1 e 2.
 \end{itemize}
 
-A saída abaixo foi capturada durante a geração deste relatório. Se algum teste
+A bateria de exemplos (Tabela~\ref{tab:casos}) é definida uma única vez
+(\cod{internal/analisador/casos.go}) e usada pelos testes, pelo comando
+\cod{analisador testar} e por este relatório.
+
+\input{gerado/casos}
+
+A saída abaixo foi capturada durante a geração deste relatório; se algum teste
 falhar, o PDF não é gerado.
 
-\VerbatimInput[fontsize=\small,frame=single,obeytabs=true,tabsize=8]{gerado/go_test.txt}
-
-O comando \texttt{testar} executa a bateria completa e mostra, para cada cadeia,
-o resultado esperado, o obtido e a categoria do resultado. Um caso só é
-considerado correto se a categoria obtida também for a esperada; caso
-contrário, a linha é marcada como divergência.
+\VerbatimInput[fontsize=\small,frame=single]{gerado/go_test.txt}
 
 \VerbatimInput[fontsize=\scriptsize,frame=single]{gerado/testar.txt}
 
 % =====================================================================
-\section{Limitações dos autômatos finitos}\label{sec:limitacoes}
-
-\subsection{Uma extensão natural: blocos aninhados}
-
-Suponha que queiramos agrupar comandos em blocos, como os parênteses de uma
-linguagem de programação, por exemplo em regras condicionais do tipo
-``\sym{SE} \dots{} \sym{ENTAO} ( \dots{} ( \dots{} ) \dots{} )'', com blocos
-dentro de blocos. Para isolar o fenômeno essencial, consideramos o alfabeto
-estendido
-\input{gerado/sigma_linha}
-e a linguagem
-\[
-  \Lb = \{\, \sym{ABRE}^n\ w\ \sym{FECHA}^n \;\mid\; n \ge 0 \text{ e } w \in L \,\},
-\]
-em que $\sym{ABRE}^n$ denota $n$ cópias de \sym{ABRE}. Por exemplo,
-\sym{ABRE ABRE LIGAR LUZ SALA FECHA FECHA} $\in \Lb$, mas
-\sym{ABRE ABRE LIGAR LUZ SALA FECHA} $\notin \Lb$. Com $n = 0$ temos
-$L \subseteq \Lb$, então $\Lb$ é de fato uma extensão de $L$.
-
-\subsection{\texorpdfstring{$\Lb$}{L\_bloco} não é regular}
-
-\begin{lema}[Lema do Bombeamento para linguagens regulares]
-Se $A$ é uma linguagem regular, então existe um inteiro $p \ge 1$ (o
-\emph{comprimento de bombeamento}) tal que toda cadeia $s \in A$ com
-$|s| \ge p$ pode ser escrita como $s = xyz$ satisfazendo:
-(i) $|y| \ge 1$; (ii) $|xy| \le p$; (iii) $x y^i z \in A$ para todo $i \ge 0$.
-\end{lema}
-
-Primeiro, uma observação sobre a forma das cadeias de $\Lb$.
-
-\begin{lema}\label{lema:contagem}
-Em toda cadeia $u \in \Lb$, o número de \sym{ABRE} no início de $u$ (antes do
-primeiro símbolo diferente de \sym{ABRE}) é igual ao número total de
-ocorrências de \sym{FECHA} em $u$.
-\end{lema}
-\begin{proof}
-Seja $u = \sym{ABRE}^n\,w\,\sym{FECHA}^n$ com $w \in L$. Como $w \in L$, $w$ é
-não vazia e começa com uma ação, que é diferente de \sym{ABRE}; logo $u$ começa
-com exatamente $n$ símbolos \sym{ABRE}. Além disso, $w \in \Sigma^*$ não contém
-\sym{FECHA}, então as únicas ocorrências de \sym{FECHA} em $u$ são as $n$ do
-final.
-\end{proof}
-
-\begin{teorema}
-A linguagem $\Lb$ não é regular.
-\end{teorema}
-\begin{proof}
-Suponha, por contradição, que $\Lb$ seja regular, e seja $p \ge 1$ o
-comprimento de bombeamento dado pelo lema. Considere a cadeia
-\[
-  s = \sym{ABRE}^p\ \sym{LIGAR}\ \sym{LUZ}\ \sym{SALA}\ \sym{FECHA}^p .
-\]
-Temos $s \in \Lb$ (com $n = p$ e $w = \sym{LIGAR LUZ SALA} \in L$) e
-$|s| = 2p + 3 \ge p$. Logo existe uma decomposição $s = xyz$ satisfazendo
-(i)--(iii).
-
-Por (ii), $|xy| \le p$; como os $p$ primeiros símbolos de $s$ são todos
-\sym{ABRE}, temos $x = \sym{ABRE}^a$ e $y = \sym{ABRE}^b$ com $a + b \le p$, e
-por (i), $b \ge 1$. Assim
-$z = \sym{ABRE}^{\,p-a-b}\ \sym{LIGAR LUZ SALA}\ \sym{FECHA}^p$.
-
-Tome $i = 0$ em (iii). A cadeia bombeada é
-\[
-  x y^0 z = xz = \sym{ABRE}^{\,p-b}\ \sym{LIGAR}\ \sym{LUZ}\ \sym{SALA}\ \sym{FECHA}^p .
-\]
-Ela começa com exatamente $p - b$ símbolos \sym{ABRE} (o seguinte é \sym{LIGAR})
-e contém $p$ ocorrências de \sym{FECHA}. Como $b \ge 1$, $p - b \ne p$ e, pelo
-Lema~\ref{lema:contagem}, $xz \notin \Lb$. Isso contradiz (iii). Portanto,
-$\Lb$ não é regular.
-\end{proof}
-
-(O mesmo argumento funciona com $i = 2$: a cadeia passa a ter $p + b$
-\sym{ABRE} iniciais e $p$ \sym{FECHA}.)
-
-\subsection{Explicação intuitiva: falta memória}
-
-Um AFD só ``lembra'' do passado através do estado em que está, e tem um número
-\emph{fixo} de estados, digamos $k$. Para decidir $\Lb$, porém, depois de ler os
-\sym{ABRE} iniciais o autômato precisa lembrar \emph{quantos} foram lidos, para
-depois conferir a mesma quantidade de \sym{FECHA}. Se a entrada tiver mais de
-$k$ níveis de aninhamento, há duas quantidades diferentes de \sym{ABRE},
-digamos $i \ne j$, que levam o autômato ao \emph{mesmo} estado (princípio da
-casa dos pombos). A partir daí ele se comporta igual nos dois casos: ou aceita
-as duas cadeias $\sym{ABRE}^i\,\sym{LIGAR LUZ SALA}\,\sym{FECHA}^i$ e
-$\sym{ABRE}^j\,\sym{LIGAR LUZ SALA}\,\sym{FECHA}^i$, ou rejeita as duas, e
-nos dois casos erra uma delas.
-
-A solução é dar ao reconhecedor uma memória que cresce conforme a entrada: uma
-\textbf{pilha}. Cada \sym{ABRE} empilha um marcador; cada \sym{FECHA}
-desempilha um; no fim, a pilha precisa estar vazia. Esse é o modelo do
-\textbf{autômato com pilha}, que reconhece exatamente as linguagens livres de
-contexto. Vale notar que, se a profundidade máxima fosse limitada por uma
-constante $N$, a linguagem voltaria a ser regular, mas o AFD precisaria de
-cerca de $N$ estados extras só para contar; a pilha resolve o caso geral com um
-único mecanismo.
-
-\subsection{Gramática livre de contexto da extensão}
-
-A linguagem $\Lb$ é gerada pela gramática livre de contexto
-\[
-  G' = (V', \Sigma', P', B), \qquad V' = \{B, S, D, L, C\},
-\]
-com variável inicial $B$ e as produções
-\begin{align*}
-  B &\rightarrow \sym{ABRE}\,B\,\sym{FECHA} \mid S\\
-  S &\rightarrow \sym{LIGAR}\,D \mid \sym{DESLIGAR}\,D\\
-  D &\rightarrow \sym{LUZ}\,L \mid \sym{TV}\,L \mid \sym{VENTILADOR}\,L \mid \sym{PORTAO}\,L\\
-  L &\rightarrow \sym{SALA}\,C \mid \sym{QUARTO}\,C \mid \sym{COZINHA}\,C \mid \sym{GARAGEM}\,C\\
-  C &\rightarrow \sym{E}\,S \mid \varepsilon
-\end{align*}
-As produções de $S$, $D$, $L$ e $C$ são as da gramática regular $G$; a única
-novidade é $B \rightarrow \sym{ABRE}\,B\,\sym{FECHA}$, que tem terminais
-\emph{dos dois lados} da variável. É ela que garante o casamento entre
-aberturas e fechamentos, e é justamente o tipo de produção que uma gramática
-regular não permite. Por exemplo:
-\begin{align*}
-  B &\Rightarrow \sym{ABRE}\;B\;\sym{FECHA}
-    \Rightarrow \sym{ABRE}\;\sym{ABRE}\;B\;\sym{FECHA}\;\sym{FECHA}
-    \Rightarrow \sym{ABRE}\;\sym{ABRE}\;S\;\sym{FECHA}\;\sym{FECHA}\\
-  &\Rightarrow^* \sym{ABRE}\;\sym{ABRE}\;\sym{LIGAR}\;\sym{LUZ}\;\sym{SALA}\;\sym{FECHA}\;\sym{FECHA}.
-\end{align*}
-
-\subsection{Reconhecimento com pilha}
-
-O pacote \texttt{internal/blocos} implementa um reconhecedor no estilo de um
-autômato com pilha, em três fases: (1) cada \sym{ABRE} inicial é empilhado;
-(2) o comando $w$ é lido pelo mesmo AFD $M$ da Seção~\ref{sec:automato};
-(3) cada \sym{FECHA} desempilha um \sym{ABRE}. A cadeia é aceita se $M$ termina
-em estado final e a pilha termina vazia. As Tabelas~\ref{tab:traco-blocos} e
-\ref{tab:traco-blocos-rejeitada} foram geradas pelo programa (comando
-\texttt{blocos} da CLI).
-
-\input{gerado/blocos_traco}
-\input{gerado/blocos_rejeitada}
-
-% =====================================================================
 \section{Conclusão}\label{sec:conclusao}
 
-Especificamos uma linguagem de comandos para automação residencial de três
-maneiras equivalentes: por uma gramática regular linear à direita com
-\NumProducoes{} produções, por um AFD mínimo com \NumEstados{} estados e por uma
-expressão regular. A separação entre léxico (que só traduz palavras em
-símbolos) e autômato (que decide a pertinência) deixou cada parte simples e
-fácil de explicar. O reconhecedor em Go implementa um AFD genérico, exporta o
-diagrama em DOT, mostra o traço de execução e explica o motivo de cada
-rejeição.
+A linguagem de comandos da etapa 2 virou uma instrução de uma linguagem livre
+de contexto com variáveis, expressões, condicionais e repetição. A
+especificação ficou em dois arquivos declarativos: expressões regulares em
+\cod{lexico.l} e uma GLC de \NumProducoes{} produções em \cod{sintatico.y}. O
+golex e o goyacc transformaram esses arquivos nos dois autômatos que a etapa 2
+estudou: um AFD para os tokens e um autômato com pilha determinístico, com
+\NumEstadosLALR{} estados e sem conflitos, para a estrutura. A gramática
+estratificada fixa precedência e associatividade sem regras de desempate, e
+três produções com \textbf{error} bastam para relatar vários erros sintáticos
+por execução.
 
-Como todas as tabelas, exemplos, traços e saídas de testes deste relatório
-foram gerados pelo programa, o documento é consistente com o código por
-construção: alterar a linguagem e gerar o PDF de novo atualiza tudo.
+A análise semântica mostrou o que uma gramática livre de contexto não consegue
+expressar: ``declarar antes de usar'', ``não declarar duas vezes no mesmo
+bloco'' e ``a condição precisa ser lógica'' dependem de contexto, por isso
+são verificados por uma tabela de símbolos com escopos, e não pela gramática.
+A etapa 2 já tinha apontado uma restrição desse tipo (\cod{PORTAO} só na
+\cod{GARAGEM}); com a infraestrutura desta etapa, ela poderia ser mais uma
+regra semântica, consultando a configuração da casa.
 
-Por fim, vimos o limite dos autômatos finitos: basta permitir blocos aninhados
-para obter uma linguagem que exige memória ilimitada. O Lema do Bombeamento
-prova que nenhum AFD a reconhece; uma gramática livre de contexto, ou um
-autômato com pilha, resolve o problema. Esse é o próximo degrau da hierarquia
-de Chomsky e o motivo pelo qual compiladores reais usam analisadores
-sintáticos com pilha para estruturas aninhadas, deixando os autômatos finitos
-para a análise léxica.
+Como na etapa anterior, a gramática, as tabelas, os exemplos, o rastreio do
+autômato e as saídas dos testes deste relatório foram gerados pelo programa,
+então o documento é consistente com o código por construção.
 
 % =====================================================================
 \appendix
 \section{Como reproduzir}
 
-Na raiz do projeto:
+O código-fonte completo está no GitHub:
+\begin{center}
+\url{https://github.com/joaolucaslm/etapa-3-alex}
+\end{center}
+Para rodar, basta ter o Go instalado:
 \begin{Verbatim}[fontsize=\small,frame=single]
-go test ./...                                   # testes
-go run ./cmd/reconhecedor reconhecer "LIGAR LUZ SALA"
-go run ./cmd/reconhecedor rastrear "LIGAR LUZ SALA E E DESLIGAR TV SALA"
-go run ./cmd/reconhecedor testar
-go run ./cmd/reconhecedor gramatica
-go run ./cmd/reconhecedor automato
-go run ./cmd/reconhecedor dot automato.dot
-go run ./cmd/reconhecedor blocos "ABRE ABRE LIGAR LUZ SALA FECHA FECHA"
-go run ./cmd/build pdf                          # gera este relatório
+git clone https://github.com/joaolucaslm/etapa-3-alex.git
+cd etapa-3-alex
+go generate ./internal/sintatico     # regenera lexico.go e sintatico.go (golex e goyacc)
+go test ./...                        # todos os testes
+go run ./cmd/analisador exemplos/validos/01_termostato.alex
+go run ./cmd/analisador testar       # bateria de exemplos
+go run ./cmd/analisador gramatica    # GLC lida do sintatico.y
+go run ./cmd/analisador tokens       # tabela de tokens
+go run ./cmd/build pdf               # gera este relatório
 \end{Verbatim}
+Códigos de saída do \cod{analisador}: 0 = programa aceito (avisos são
+permitidos), 1 = programa com erros ou exemplo divergente, 2 = uso incorreto ou
+arquivo ilegível.
+
+\section{Especificação léxica: \texorpdfstring{\cod{lexico.l}}{lexico.l}}\label{ap:lex}
+\VerbatimInput[numbers=left,fontsize=\footnotesize,frame=single]{gerado/lexico.l}
+
+\section{Especificação sintática: \texorpdfstring{\cod{sintatico.y}}{sintatico.y}}\label{ap:yacc}
+\VerbatimInput[numbers=left,fontsize=\footnotesize,frame=single]{gerado/sintatico.y}
 
 \end{document}

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"analise-lexica/exemplos"
-	"analise-lexica/internal/diagnostico"
+	"github.com/joaolucaslm/etapa-3-alex/exemplos"
+	"github.com/joaolucaslm/etapa-3-alex/internal/diagnostico"
 )
 
 // Esperado é um diagnóstico esperado: o código da regra e a posição.

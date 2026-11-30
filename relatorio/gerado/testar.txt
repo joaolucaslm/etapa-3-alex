@@ -1,34 +1,18 @@
-$ go run ./cmd/reconhecedor testar
-Bateria de testes da linguagem (mesmos casos usados em go test e no relatório)
+$ go run ./cmd/analisador testar
+Programas de exemplo (mesmos casos usados em go test e no relatório)
 
-#   ESPERADO   OBTIDO     CATEGORIA OBTIDA    CADEIA
-1   ACEITA     ACEITA     aceita              "LIGAR LUZ SALA"
-2   ACEITA     ACEITA     aceita              "DESLIGAR TV QUARTO"
-3   ACEITA     ACEITA     aceita              "LIGAR VENTILADOR COZINHA"
-4   ACEITA     ACEITA     aceita              "DESLIGAR PORTAO GARAGEM"
-5   ACEITA     ACEITA     aceita              "LIGAR PORTAO SALA"
-6   ACEITA     ACEITA     aceita              "DESLIGAR TV QUARTO E LIGAR VENTILADOR QUARTO"
-7   ACEITA     ACEITA     aceita              "LIGAR LUZ SALA E LIGAR LUZ COZINHA E DESLIGAR TV SALA"
-8   ACEITA     ACEITA     aceita              "LIGAR LUZ GARAGEM E DESLIGAR LUZ GARAGEM"
-9   ACEITA     ACEITA     aceita              "LIGAR TV SALA E LIGAR TV SALA"
-10  ACEITA     ACEITA     aceita              "  LIGAR   LUZ  SALA  "
-11  ACEITA     ACEITA     aceita              "LIGAR TV SALA E LIGAR TV QUARTO E LIGAR TV COZINHA"
-12  ACEITA     ACEITA     aceita              "DESLIGAR VENTILADOR QUARTO E LIGAR PORTAO GARAGEM"
-13  REJEITADA  REJEITADA  cadeia vazia        ""
-14  REJEITADA  REJEITADA  cadeia vazia        "   "
-15  REJEITADA  REJEITADA  erro léxico         "LIGAR LAMPADA SALA"
-16  REJEITADA  REJEITADA  erro léxico         "ligar luz sala"
-17  REJEITADA  REJEITADA  erro léxico         "Ligar LUZ SALA"
-18  REJEITADA  REJEITADA  símbolo inesperado  "LUZ LIGAR SALA"
-19  REJEITADA  REJEITADA  símbolo inesperado  "LIGAR SALA LUZ"
-20  REJEITADA  REJEITADA  comando incompleto  "LIGAR LUZ"
-21  REJEITADA  REJEITADA  comando incompleto  "LIGAR"
-22  REJEITADA  REJEITADA  símbolo inesperado  "E LIGAR LUZ SALA"
-23  REJEITADA  REJEITADA  termina com E       "LIGAR LUZ SALA E"
-24  REJEITADA  REJEITADA  símbolo inesperado  "LIGAR LUZ SALA E E DESLIGAR TV SALA"
-25  REJEITADA  REJEITADA  símbolo inesperado  "LIGAR LUZ SALA DESLIGAR TV SALA"
-26  REJEITADA  REJEITADA  símbolo inesperado  "LIGAR DESLIGAR LUZ SALA"
-27  REJEITADA  REJEITADA  símbolo inesperado  "LIGAR LUZ SALA QUARTO"
-28  REJEITADA  REJEITADA  comando incompleto  "LIGAR LUZ SALA E DESLIGAR TV"
+#   ARQUIVO                                    RESULTADO  DIAGNÓSTICOS (código linha:coluna)                             CONFERE
+1   validos/01_termostato.alex                 ACEITO     nenhum                                                         ok
+2   validos/02_resfriamento.alex               ACEITO     nenhum                                                         ok
+3   validos/03_escopos.alex                    ACEITO     nenhum                                                         ok
+4   validos/04_expressoes.alex                 ACEITO     nenhum                                                         ok
+5   validos/05_aviso_nao_usada.alex            ACEITO     A1 3:9, A1 4:8                                                 ok
+6   invalidos/01_lexico.alex                   REJEITADO  L2 3:18, L4 5:26, L1 6:28, L1 8:9, L3 9:18                     ok
+7   invalidos/02_sintatico.alex                REJEITADO  SIN 3:18, SIN 5:7, SIN 7:21, SIN 8:22, SIN 10:15, SIN 11:29    ok
+8   invalidos/03_sintatico_fim.alex            REJEITADO  SIN 8:1                                                        ok
+9   invalidos/04_semantico_nao_declarada.alex  REJEITADO  S1 3:19, S1 6:1, A1 7:9, S1 7:17, A1 9:13, S1 11:15            ok
+10  invalidos/05_semantico_redeclaracao.alex   REJEITADO  S2 3:8, S2 7:13                                                ok
+11  invalidos/06_semantico_tipos.alex          REJEITADO  S3 2:23, S3 3:17, S3 4:15, S3 5:28, S3 6:28, S3 7:28, S3 8:17  ok
+12  invalidos/07_semantico_condicao.alex       REJEITADO  S4 4:5, S4 7:11, S4 12:13                                      ok
 
-Resumo: 28 casos (12 válidos, 16 inválidos); 28 conforme o esperado, 0 divergência(s).
+12 de 12 programas conferem com o esperado.

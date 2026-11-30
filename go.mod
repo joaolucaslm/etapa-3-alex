@@ -1,4 +1,4 @@
-module analise-lexica
+module github.com/joaolucaslm/etapa-3-alex
 
 go 1.27.2
 

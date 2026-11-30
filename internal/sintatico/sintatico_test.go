@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"analise-lexica/internal/ast"
-	"analise-lexica/internal/diagnostico"
+	"github.com/joaolucaslm/etapa-3-alex/internal/ast"
+	"github.com/joaolucaslm/etapa-3-alex/internal/diagnostico"
 )
 
 // exprDe analisa "logico r = <expr>;" e devolve a expressão em notação prefixa.
