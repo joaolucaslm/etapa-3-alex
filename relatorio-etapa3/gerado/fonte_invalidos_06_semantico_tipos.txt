@@ -1,0 +1,11 @@
+// S3: tipos incompatíveis.
+inteiro temperatura = verdadeiro;       // inicialização: logico em inteiro
+logico ligado = 1;                      // inicialização: inteiro em logico
+temperatura = ligado;                   // atribuição: logico em inteiro
+inteiro soma = temperatura + ligado;    // '+' com um operando logico
+logico teste = temperatura e ligado;    // 'e' com um operando inteiro
+logico mesmo = temperatura == ligado;   // '==' com tipos diferentes
+logico negado = nao temperatura;        // 'nao' aplicado a inteiro
+se (soma > 0 e teste e mesmo e negado) {
+    LIGAR LUZ SALA;
+}

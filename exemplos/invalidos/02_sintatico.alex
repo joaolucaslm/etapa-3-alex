@@ -1,0 +1,11 @@
+// Erros sintáticos: o parser se recupera em ';' e '}' e continua.
+inteiro temperatura = 28;
+inteiro limite = ;                      // falta a expressão depois de '='
+logico presenca = verdadeiro;
+ligar LUZ SALA;                         // comando em minúsculas
+se (temperatura > limite e presenca) {
+    LIGAR VENTILADOR;                   // falta o local do comando
+    DESLIGAR LUZ SALA                   // falta ';' antes de '}'
+}
+se (presenca) DESLIGAR TV SALA;         // falta o bloco { } do se
+temperatura = temperatura * / 2;        // dois operadores seguidos

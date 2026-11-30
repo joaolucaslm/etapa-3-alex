@@ -1,0 +1,13 @@
+4:5: erro semântico [S4]: a condição do se deve ser do tipo logico, mas é inteiro
+   4 | se (temperatura) {                      // inteiro não é condição
+     |     ^
+
+7:11: erro semântico [S4]: a condição do enquanto deve ser do tipo logico, mas é inteiro
+   7 | enquanto (contador - 1) {               // expressão aritmética como condição
+     |           ^
+
+12:13: erro semântico [S4]: a condição do se deve ser do tipo logico, mas é inteiro
+  12 | } senao se (contador) {                 // vale também para o senao se
+     |             ^
+
+Resultado: PROGRAMA REJEITADO (3 erros: 0 léxico(s), 0 sintático(s), 3 semântico(s); 0 avisos)

@@ -1,0 +1,84 @@
+$ go run ./cmd/analisador exemplos/validos/01_termostato.alex
+Arquivo: exemplos/validos/01_termostato.alex (10 linhas)
+
+=== 1. TOKENS (análise léxica: 41 tokens) ===
+POSIÇÃO  TOKEN          LEXEMA
+2:1      INTEIRO        inteiro
+2:9      ID             temperatura
+2:21     ATRIB          =
+2:23     NUM            28
+2:25     PONTO_VIRGULA  ;
+3:1      INTEIRO        inteiro
+3:9      ID             limite
+3:16     ATRIB          =
+3:18     NUM            25
+3:20     PONTO_VIRGULA  ;
+4:1      LOGICO         logico
+4:8      ID             presenca
+4:17     ATRIB          =
+4:19     VERDADEIRO     verdadeiro
+4:29     PONTO_VIRGULA  ;
+6:1      SE             se
+6:4      ABRE_PAR       (
+6:5      ID             temperatura
+6:17     MAIOR          >
+6:19     ID             limite
+6:26     E              e
+6:28     ID             presenca
+6:36     FECHA_PAR      )
+6:38     ABRE_CHAVE     {
+7:5      ACAO           LIGAR
+7:11     DISPOSITIVO    VENTILADOR
+7:22     LOCAL          SALA
+7:27     CONECTOR       E
+7:29     ACAO           DESLIGAR
+7:38     DISPOSITIVO    LUZ
+7:42     LOCAL          SALA
+7:46     PONTO_VIRGULA  ;
+8:1      FECHA_CHAVE    }
+8:3      SENAO          senao
+8:9      ABRE_CHAVE     {
+9:5      ACAO           DESLIGAR
+9:14     DISPOSITIVO    VENTILADOR
+9:25     LOCAL          SALA
+9:29     PONTO_VIRGULA  ;
+10:1     FECHA_CHAVE    }
+11:1     FIM            (fim do arquivo)
+
+=== 2. ÁRVORE SINTÁTICA (anotada com os tipos calculados pela análise semântica) ===
+Programa
+├── Declaração inteiro temperatura  (2:9)
+│   └── valor: Inteiro 28 : inteiro  (2:23)
+├── Declaração inteiro limite  (3:9)
+│   └── valor: Inteiro 25 : inteiro  (3:18)
+├── Declaração logico presenca  (4:8)
+│   └── valor: Lógico verdadeiro : logico  (4:19)
+└── Se  (6:1)
+    ├── condição: Operação 'e' : logico  (6:26)
+    │   ├── Operação '>' : logico  (6:17)
+    │   │   ├── Variável temperatura : inteiro  (6:5)
+    │   │   └── Variável limite : inteiro  (6:19)
+    │   └── Variável presenca : logico  (6:28)
+    ├── então: Bloco  (6:38)
+    │   └── Acionamento  (7:5)
+    │       ├── Comando LIGAR VENTILADOR SALA  (7:5)
+    │       └── Comando DESLIGAR LUZ SALA  (7:29)
+    └── senão: Bloco  (8:9)
+        └── Acionamento  (9:5)
+            └── Comando DESLIGAR VENTILADOR SALA  (9:5)
+
+=== 3. TABELA DE SÍMBOLOS (3 símbolos em 3 escopos) ===
+NOME         TIPO     ESCOPO  NÍVEL  DECLARADA EM  USADA
+temperatura  inteiro  global  0      2:9           sim (1 leitura)
+limite       inteiro  global  0      3:9           sim (1 leitura)
+presenca     logico   global  0      4:8           sim (1 leitura)
+
+Escopos (cada bloco { } abre um escopo filho do escopo em que está):
+global: temperatura, limite, presenca
+├── se@6:38: (nenhuma declaração)
+└── senao@8:9: (nenhuma declaração)
+
+=== 4. ERROS E AVISOS (0 erros, 0 avisos) ===
+Nenhum erro ou aviso.
+
+Resultado: PROGRAMA ACEITO (nenhum erro, 0 avisos)

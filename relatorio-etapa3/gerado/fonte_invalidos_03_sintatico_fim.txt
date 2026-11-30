@@ -1,0 +1,7 @@
+// Blocos sem '}' no fim do arquivo: a recuperação de erros não encontra onde
+// se sincronizar, a análise sintática é interrompida e não há árvore.
+inteiro temperatura = 28;
+enquanto (temperatura > 22) {
+    temperatura = temperatura - 1;
+    se (temperatura == 25) {
+        DESLIGAR VENTILADOR SALA;

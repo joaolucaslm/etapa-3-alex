@@ -1,0 +1,14 @@
+// S4: as condições de se e de enquanto precisam ser do tipo logico.
+inteiro temperatura = 28;
+inteiro contador = 3;
+se (temperatura) {                      // inteiro não é condição
+    LIGAR VENTILADOR SALA;
+}
+enquanto (contador - 1) {               // expressão aritmética como condição
+    contador = contador - 1;
+}
+se (contador > 0) {
+    DESLIGAR VENTILADOR SALA;
+} senao se (contador) {                 // vale também para o senao se
+    LIGAR LUZ SALA;
+}

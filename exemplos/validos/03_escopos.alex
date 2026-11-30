@@ -1,0 +1,24 @@
+// Escopos aninhados: cada bloco { } abre um escopo novo.
+inteiro hora = 19;
+logico noite = hora >= 18 ou hora < 6;
+
+se (noite) {
+    inteiro brilho = 70;            // visível só dentro deste bloco
+    se (hora >= 22) {
+        inteiro brilho = 30;        // outra variável: esconde a de fora
+        LIGAR LUZ QUARTO;
+        hora = hora + brilho;
+    } senao se (hora >= 20) {
+        LIGAR LUZ SALA E LIGAR TV SALA;
+    } senao {
+        LIGAR LUZ SALA;
+        hora = hora + brilho;
+    }
+}
+
+{
+    logico garagem_aberta = falso;  // bloco solto: também tem escopo próprio
+    se (nao garagem_aberta) {
+        LIGAR PORTAO GARAGEM;
+    }
+}

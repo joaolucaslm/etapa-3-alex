@@ -1,0 +1,22 @@
+% Arquivo GERADO por 'go run ./cmd/build'. Não edite à mão.
+\begin{table}[htbp]
+\centering
+\caption{Traço de execução do AFD para \texttt{LIGAR LUZ SALA E E DESLIGAR TV SALA}.}\label{tab:traco-rejeitada}
+\begin{tabular}{cccc}
+\toprule
+Passo & Estado atual & Símbolo lido & Próximo estado \\
+\midrule
+1 & $q_0$ & \texttt{LIGAR} & $q_1$ \\
+2 & $q_1$ & \texttt{LUZ} & $q_2$ \\
+3 & $q_2$ & \texttt{SALA} & $q_3$ \\
+4 & $q_3$ & \texttt{E} & $q_0$ \\
+5 & $q_0$ & \texttt{E} & $q_{\mathrm{erro}}$ \\
+6 & $q_{\mathrm{erro}}$ & \texttt{DESLIGAR} & $q_{\mathrm{erro}}$ \\
+7 & $q_{\mathrm{erro}}$ & \texttt{TV} & $q_{\mathrm{erro}}$ \\
+8 & $q_{\mathrm{erro}}$ & \texttt{SALA} & $q_{\mathrm{erro}}$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{0.9\textwidth}{\small Estado alcançado: $q_{\mathrm{erro}}$. Resultado: \textbf{REJEITADA}. Motivo: passo 5: em q0 o AFD esperava uma AÇÃO (LIGAR, DESLIGAR), mas leu E e foi para qerro.}
+\end{table}

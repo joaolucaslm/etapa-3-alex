@@ -1,0 +1,29 @@
+2:23: erro semântico [S3]: a variável 'temperatura' é inteiro, mas o valor inicial é do tipo logico
+   2 | inteiro temperatura = verdadeiro;       // inicialização: logico em inteiro
+     |                       ^
+
+3:17: erro semântico [S3]: a variável 'ligado' é logico, mas o valor inicial é do tipo inteiro
+   3 | logico ligado = 1;                      // inicialização: inteiro em logico
+     |                 ^
+
+4:15: erro semântico [S3]: a variável 'temperatura' é inteiro e não pode receber um valor do tipo logico
+   4 | temperatura = ligado;                   // atribuição: logico em inteiro
+     |               ^
+
+5:28: erro semântico [S3]: o operador '+' exige operandos do tipo inteiro, mas recebeu inteiro e logico
+   5 | inteiro soma = temperatura + ligado;    // '+' com um operando logico
+     |                            ^
+
+6:28: erro semântico [S3]: o operador 'e' exige operandos do tipo logico, mas recebeu inteiro e logico
+   6 | logico teste = temperatura e ligado;    // 'e' com um operando inteiro
+     |                            ^
+
+7:28: erro semântico [S3]: o operador '==' compara valores do mesmo tipo, mas recebeu inteiro e logico
+   7 | logico mesmo = temperatura == ligado;   // '==' com tipos diferentes
+     |                            ^
+
+8:17: erro semântico [S3]: o operador 'nao' exige um operando do tipo logico, mas recebeu inteiro
+   8 | logico negado = nao temperatura;        // 'nao' aplicado a inteiro
+     |                 ^
+
+Resultado: PROGRAMA REJEITADO (7 erros: 0 léxico(s), 0 sintático(s), 7 semântico(s); 0 avisos)

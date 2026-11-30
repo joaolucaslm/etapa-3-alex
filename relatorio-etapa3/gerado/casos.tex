@@ -1,0 +1,26 @@
+% Arquivo GERADO por 'go run ./cmd/build'. Não edite à mão.
+\begin{longtable}{r>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.6cm}}
+\caption{Bateria de programas de exemplo. Os diagnósticos esperados (código e linha:coluna) são comparados, um a um e na ordem, com os obtidos.}\label{tab:casos}\\
+\toprule
+\# & Arquivo (\texttt{exemplos/}) & O que exercita & Diagnósticos obtidos \\
+\midrule
+\endfirsthead
+\caption[]{(continuação)}\\
+\toprule
+\# & Arquivo (\texttt{exemplos/}) & O que exercita & Diagnósticos obtidos \\
+\midrule
+\endhead
+1 & \texttt{validos/01\_termostato.alex} & declarações, se/senao com e, comandos encadeados com E & \textbf{aceito}: nenhum \\
+2 & \texttt{validos/02\_resfriamento.alex} & enquanto, aritmética e relacionais & \textbf{aceito}: nenhum \\
+3 & \texttt{validos/03\_escopos.alex} & escopos aninhados, sombreamento, senao se, bloco solto & \textbf{aceito}: nenhum \\
+4 & \texttt{validos/04\_expressoes.alex} & precedência, associatividade, - unário, nao, == entre logicos & \textbf{aceito}: nenhum \\
+5 & \texttt{validos/05\_aviso\_nao\_usada.alex} & aceito com avisos A1 (variáveis nunca lidas) & \textbf{aceito}: A1 3:9, A1 4:8 \\
+6 & \texttt{invalidos/01\_lexico.alex} & erros léxicos L2, L4, L1 (dois) e L3 & \textbf{rejeitado}: L2 3:18, L4 5:26, L1 6:28, L1 8:9, L3 9:18 \\
+7 & \texttt{invalidos/02\_sintatico.alex} & seis erros sintáticos com recuperação por error & \textbf{rejeitado}: SIN 3:18, SIN 5:7, SIN 7:21, SIN 8:22, SIN 10:15, SIN 11:29 \\
+8 & \texttt{invalidos/03\_sintatico\_fim.alex} & blocos sem \textquotesingle{}\}\textquotesingle{}: análise interrompida, sem árvore & \textbf{rejeitado}: SIN 8:1 \\
+9 & \texttt{invalidos/04\_semantico\_nao\_declarada.alex} & S1: uso, atribuição, autoinicialização e fora do escopo & \textbf{rejeitado}: S1 3:19, S1 6:1, A1 7:9, S1 7:17, A1 9:13, S1 11:15 \\
+10 & \texttt{invalidos/05\_semantico\_redeclaracao.alex} & S2: redeclaração no global e no bloco; sombreamento permitido & \textbf{rejeitado}: S2 3:8, S2 7:13 \\
+11 & \texttt{invalidos/06\_semantico\_tipos.alex} & S3: inicialização, atribuição, +, e, ==, nao & \textbf{rejeitado}: S3 2:23, S3 3:17, S3 4:15, S3 5:28, S3 6:28, S3 7:28, S3 8:17 \\
+12 & \texttt{invalidos/07\_semantico\_condicao.alex} & S4: condições inteiras em se, enquanto e senao se & \textbf{rejeitado}: S4 4:5, S4 7:11, S4 12:13 \\
+\bottomrule
+\end{longtable}

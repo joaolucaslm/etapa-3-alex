@@ -1,0 +1,25 @@
+3:19: erro semântico [S1]: a variável 'limite' não foi declarada
+   3 | se (temperatura > limite) {             // 'limite' nunca foi declarada
+     |                   ^
+
+6:1: erro semântico [S1]: atribuição à variável 'umidade', que não foi declarada
+   6 | umidade = 70;                           // atribuição a variável não declarada
+     | ^
+
+7:9: aviso semântico [A1]: a variável 'dobro' é declarada, mas o seu valor nunca é lido
+   7 | inteiro dobro = dobro * 2;              // o nome só existe depois da declaração
+     |         ^
+
+7:17: erro semântico [S1]: a variável 'dobro' não foi declarada
+   7 | inteiro dobro = dobro * 2;              // o nome só existe depois da declaração
+     |                 ^
+
+9:13: aviso semântico [A1]: a variável 'interna' é declarada, mas o seu valor nunca é lido
+   9 |     inteiro interna = 1;
+     |             ^
+
+11:15: erro semântico [S1]: a variável 'interna' não foi declarada
+  11 | temperatura = interna;                  // 'interna' só existia dentro do bloco
+     |               ^
+
+Resultado: PROGRAMA REJEITADO (4 erros: 0 léxico(s), 0 sintático(s), 4 semântico(s); 2 avisos)

@@ -1,0 +1,19 @@
+$ go vet ./...
+(nenhum problema encontrado)
+
+$ go test -count=1 ./...
+ok  	analise-lexica/cmd/analisador	2.036s
+?   	analise-lexica/cmd/build	[no test files]
+?   	analise-lexica/cmd/reconhecedor	[no test files]
+?   	analise-lexica/exemplos	[no test files]
+?   	analise-lexica/internal/alfabeto	[no test files]
+ok  	analise-lexica/internal/analisador	2.052s
+?   	analise-lexica/internal/ast	[no test files]
+ok  	analise-lexica/internal/automato	0.904s
+ok  	analise-lexica/internal/blocos	1.019s
+?   	analise-lexica/internal/diagnostico	[no test files]
+ok  	analise-lexica/internal/gramatica	0.985s
+ok  	analise-lexica/internal/lexico	1.085s
+?   	analise-lexica/internal/reconhecedor	[no test files]
+ok  	analise-lexica/internal/semantico	2.146s
+ok  	analise-lexica/internal/sintatico	2.463s

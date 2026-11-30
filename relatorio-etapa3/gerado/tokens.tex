@@ -1,0 +1,47 @@
+% Arquivo GERADO por 'go run ./cmd/build'. Não edite à mão.
+\begin{longtable}{lll>{\raggedright\arraybackslash}p{5.2cm}}
+\caption{Tokens da linguagem e padrões em \texttt{lexico.l}.}\label{tab:tokens}\\
+\toprule
+Token (nome no \texttt{.y}) & Categoria & Na GLC & Padrão (expressão regular) \\
+\midrule
+\endfirsthead
+\caption[]{(continuação)}\\
+\toprule
+Token (nome no \texttt{.y}) & Categoria & Na GLC & Padrão (expressão regular) \\
+\midrule
+\endhead
+\texttt{INTEIRO} & palavra-chave & \tm{inteiro} & \texttt{inteiro} \\
+\texttt{LOGICO} & palavra-chave & \tm{logico} & \texttt{logico} \\
+\texttt{SE} & palavra-chave & \tm{se} & \texttt{se} \\
+\texttt{SENAO} & palavra-chave & \tm{senao} & \texttt{senao} \\
+\texttt{ENQUANTO} & palavra-chave & \tm{enquanto} & \texttt{enquanto} \\
+\texttt{E} & palavra-chave & \tm{e} & \texttt{e} \\
+\texttt{OU} & palavra-chave & \tm{ou} & \texttt{ou} \\
+\texttt{NAO} & palavra-chave & \tm{nao} & \texttt{nao} \\
+\texttt{VERDADEIRO} & palavra-chave & \tm{verdadeiro} & \texttt{verdadeiro} \\
+\texttt{FALSO} & palavra-chave & \tm{falso} & \texttt{falso} \\
+\texttt{ACAO} & comando (etapa 2) & \tc{ACAO} & \texttt{LIGAR|DESLIGAR} \\
+\texttt{DISPOSITIVO} & comando (etapa 2) & \tc{DISPOSITIVO} & \texttt{LUZ|TV|VENTILADOR|PORTAO} \\
+\texttt{LOCAL} & comando (etapa 2) & \tc{LOCAL} & \texttt{SALA|QUARTO|COZINHA|GARAGEM} \\
+\texttt{CONECTOR} & comando (etapa 2) & \tm{E} & \texttt{E} \\
+\texttt{ID} & identificador & \tc{ID} & \texttt{[a-zA-Z\_][a-zA-Z0-9\_]*} \\
+\texttt{NUM} & literal & \tc{NUM} & \texttt{[0-9]+} \\
+\texttt{MAIS} & operador & \tm{+} & \texttt{+} \\
+\texttt{MENOS} & operador & \tm{-} & \texttt{-} \\
+\texttt{VEZES} & operador & \tm{*} & \texttt{*} \\
+\texttt{DIVIDIDO} & operador & \tm{/} & \texttt{/} \\
+\texttt{IGUAL} & operador & \tm{==} & \texttt{==} \\
+\texttt{DIFERENTE} & operador & \tm{!=} & \texttt{!=} \\
+\texttt{MENOR} & operador & \tm{<} & \texttt{<} \\
+\texttt{MENOR\_IGUAL} & operador & \tm{<=} & \texttt{<=} \\
+\texttt{MAIOR} & operador & \tm{>} & \texttt{>} \\
+\texttt{MAIOR\_IGUAL} & operador & \tm{>=} & \texttt{>=} \\
+\texttt{ATRIB} & operador & \tm{=} & \texttt{=} \\
+\texttt{ABRE\_PAR} & delimitador & \tm{(} & \texttt{(} \\
+\texttt{FECHA\_PAR} & delimitador & \tm{)} & \texttt{)} \\
+\texttt{ABRE\_CHAVE} & delimitador & \tm{\{} & \texttt{\{} \\
+\texttt{FECHA\_CHAVE} & delimitador & \tm{\}} & \texttt{\}} \\
+\texttt{PONTO\_VIRGULA} & delimitador & \tm{;} & \texttt{;} \\
+\texttt{FIM} & especial & \tc{FIM} & \texttt{\textbackslash 0} (fim da entrada) \\
+\bottomrule
+\end{longtable}

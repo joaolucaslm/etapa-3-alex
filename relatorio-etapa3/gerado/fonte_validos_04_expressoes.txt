@@ -1,0 +1,11 @@
+// Precedência e associatividade das expressões.
+inteiro a = 2 + 3 * 4;              // 14: * antes de +
+inteiro b = (2 + 3) * 4;            // 20: parênteses mudam a ordem
+inteiro c = 20 - 5 - 3;             // 12: - associa à esquerda
+inteiro d = -a + b / 2;             // menos unário
+logico ok = nao a > b e c != d ou falso;
+logico igual = ok == (a < b);       // == também compara valores logicos
+
+se (ok ou igual) {
+    LIGAR TV SALA;
+}

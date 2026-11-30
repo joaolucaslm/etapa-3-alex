@@ -1,0 +1,25 @@
+3:18: erro sintático [SIN]: esperava uma expressão depois de '=', mas encontrei ';'
+   3 | inteiro limite = ;                      // falta a expressão depois de '='
+     |                  ^
+
+5:7: erro sintático [SIN]: esperava '=', mas encontrei 'LUZ' (os comandos de automação são escritos em MAIÚSCULAS: use 'LIGAR' em vez de 'ligar')
+   5 | ligar LUZ SALA;                         // comando em minúsculas
+     |       ^
+
+7:21: erro sintático [SIN]: esperava um local (SALA, QUARTO, COZINHA ou GARAGEM), mas encontrei ';'
+   7 |     LIGAR VENTILADOR;                   // falta o local do comando
+     |                     ^
+
+8:22: erro sintático [SIN]: esperava o conector 'E' ou ';' depois de 'SALA', mas encontrei '}'
+   8 |     DESLIGAR LUZ SALA                   // falta ';' antes de '}'
+     |                      ^
+
+10:15: erro sintático [SIN]: esperava '{', mas encontrei 'DESLIGAR'
+  10 | se (presenca) DESLIGAR TV SALA;         // falta o bloco { } do se
+     |               ^
+
+11:29: erro sintático [SIN]: esperava uma expressão depois de '*', mas encontrei '/'
+  11 | temperatura = temperatura * / 2;        // dois operadores seguidos
+     |                             ^
+
+Resultado: PROGRAMA REJEITADO (6 erros: 0 léxico(s), 6 sintático(s), 0 semântico(s); 0 avisos)

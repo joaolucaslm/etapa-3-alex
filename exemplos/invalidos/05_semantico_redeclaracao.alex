@@ -1,0 +1,9 @@
+// S2: o mesmo nome declarado duas vezes no mesmo escopo.
+inteiro temperatura = 28;
+logico temperatura = falso;             // já existe no escopo global
+se (temperatura > 25) {
+    inteiro temperatura = 30;           // permitido: outro escopo (sombreamento)
+    inteiro ajuste = temperatura - 1;
+    inteiro ajuste = 0;                 // já existe neste bloco
+    temperatura = ajuste;
+}

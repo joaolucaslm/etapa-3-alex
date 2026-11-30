@@ -1,0 +1,26 @@
+% Arquivo GERADO por 'go run ./cmd/build'. Não edite à mão.
+\begin{longtable}{r>{\raggedright\arraybackslash}p{8.9cm}>{\raggedright\arraybackslash}p{5.2cm}}
+\caption{Cadeias válidas da bateria (todas ACEITAS pelo programa).}\label{tab:validas}\\
+\toprule
+\# & Cadeia & Observação \\
+\midrule
+\endfirsthead
+\caption[]{(continuação)}\\
+\toprule
+\# & Cadeia & Observação \\
+\midrule
+\endhead
+1 & \texttt{LIGAR LUZ SALA} & comando simples \\
+2 & \texttt{DESLIGAR TV QUARTO} & comando simples \\
+3 & \texttt{LIGAR VENTILADOR COZINHA} & comando simples \\
+4 & \texttt{DESLIGAR PORTAO GARAGEM} & comando simples \\
+5 & \texttt{LIGAR PORTAO SALA} & sintaticamente válido, semanticamente estranho \\
+6 & \texttt{DESLIGAR TV QUARTO E LIGAR VENTILADOR QUARTO} & dois comandos \\
+7 & \texttt{LIGAR LUZ SALA E LIGAR LUZ COZINHA E DESLIGAR TV SALA} & três comandos \\
+8 & \texttt{LIGAR LUZ GARAGEM E DESLIGAR LUZ GARAGEM} & liga e desliga o mesmo dispositivo \\
+9 & \texttt{LIGAR TV SALA E LIGAR TV SALA} & comando repetido \\
+10 & \texttt{\textvisiblespace{}\textvisiblespace{}LIGAR\textvisiblespace{}\textvisiblespace{}\textvisiblespace{}LUZ\textvisiblespace{}\textvisiblespace{}SALA\textvisiblespace{}\textvisiblespace{}} & espaços extras são ignorados pelo léxico \\
+11 & \texttt{LIGAR TV SALA E LIGAR TV QUARTO E LIGAR TV COZINHA} & mesmo dispositivo em três cômodos \\
+12 & \texttt{DESLIGAR VENTILADOR QUARTO E LIGAR PORTAO GARAGEM} & dois comandos \\
+\bottomrule
+\end{longtable}

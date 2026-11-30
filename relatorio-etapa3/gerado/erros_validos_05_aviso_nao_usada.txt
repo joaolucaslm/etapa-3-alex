@@ -1,0 +1,9 @@
+3:9: aviso semântico [A1]: a variável 'umidade' é declarada, mas o seu valor nunca é lido
+  3 | inteiro umidade = 80;               // aviso: nunca é lida
+    |         ^
+
+4:8: aviso semântico [A1]: a variável 'alarme' é declarada, mas o seu valor nunca é lido
+  4 | logico alarme = falso;
+    |        ^
+
+Resultado: PROGRAMA ACEITO (nenhum erro, 2 avisos)

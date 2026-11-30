@@ -1,0 +1,9 @@
+// Erros léxicos: o léxico relata cada um e continua; a semântica não roda.
+inteiro temperatura = 28;
+inteiro limite = 30graus;                  // número seguido de letras
+logico presenca = verdadeiro;
+se (temperatura > limite && presenca) {    // && não existe em Alex
+    LIGAR VENTILADOR SALA; @                // caractere inválido
+}
+inteiro índice = 0;                         // letra acentuada
+inteiro enorme = 99999999999999999999;     // não cabe em 64 bits

@@ -1,0 +1,10 @@
+// Termostato: liga o ventilador quando a sala está quente e ocupada.
+inteiro temperatura = 28;
+inteiro limite = 25;
+logico presenca = verdadeiro;
+
+se (temperatura > limite e presenca) {
+    LIGAR VENTILADOR SALA E DESLIGAR LUZ SALA;
+} senao {
+    DESLIGAR VENTILADOR SALA;
+}

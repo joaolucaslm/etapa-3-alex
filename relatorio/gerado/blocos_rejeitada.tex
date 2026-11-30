@@ -1,0 +1,20 @@
+% Arquivo GERADO por 'go run ./cmd/build'. Não edite à mão.
+\begin{table}[htbp]
+\centering
+\caption{Reconhecimento com pilha de \texttt{ABRE ABRE LIGAR LUZ SALA FECHA}.}\label{tab:traco-blocos-rejeitada}
+\begin{tabular}{clll}
+\toprule
+Passo & Símbolo lido & Ação & Pilha (topo à direita) \\
+\midrule
+1 & \texttt{ABRE} & empilha ABRE & \texttt{ABRE} \\
+2 & \texttt{ABRE} & empilha ABRE & \texttt{ABRE ABRE} \\
+3 & \texttt{LIGAR} & AFD: δ(q0, LIGAR) = q1 & \texttt{ABRE ABRE} \\
+4 & \texttt{LUZ} & AFD: δ(q1, LUZ) = q2 & \texttt{ABRE ABRE} \\
+5 & \texttt{SALA} & AFD: δ(q2, SALA) = q3 & \texttt{ABRE ABRE} \\
+6 & \texttt{FECHA} & desempilha ABRE & \texttt{ABRE} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{0.9\textwidth}{\small Resultado: \textbf{REJEITADA}. Motivo: fim da cadeia: a pilha ainda tem 1 ABRE sem FECHA.}
+\end{table}

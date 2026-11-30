@@ -1,0 +1,11 @@
+% Arquivo GERADO por 'go run ./cmd/build'. Não edite à mão.
+\[
+  G = (V, \Sigma, P, S)\quad\text{com}\quad V = \{S, D, L, C\},\quad \text{variável inicial } S,
+\]
+$\Sigma$ como na Seção~\ref{sec:alfabeto} e $P$ formado pelas 12 produções abaixo:
+\begin{align*}
+S &\rightarrow \texttt{LIGAR}\,D \mid \texttt{DESLIGAR}\,D \\
+D &\rightarrow \texttt{LUZ}\,L \mid \texttt{TV}\,L \mid \texttt{VENTILADOR}\,L \mid \texttt{PORTAO}\,L \\
+L &\rightarrow \texttt{SALA}\,C \mid \texttt{QUARTO}\,C \mid \texttt{COZINHA}\,C \mid \texttt{GARAGEM}\,C \\
+C &\rightarrow \texttt{E}\,S \mid \varepsilon
+\end{align*}

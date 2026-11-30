@@ -1,0 +1,39 @@
+% Arquivo GERADO por 'go run ./cmd/build'. Não edite à mão.
+{\small
+\begin{longtable}{r>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{4.4cm}l>{\raggedright\arraybackslash}p{3.6cm}}
+\caption{Execução do parser LALR (autômato com pilha) para \texttt{\{ \{ LIGAR LUZ SALA; \} \}}. Topo da pilha à direita; a coluna ``Próximo'' fica vazia quando a ação não precisa consultar o token seguinte (redução padrão).}\label{tab:rastreio}\\
+\toprule
+Passo & Pilha de estados & Pilha de símbolos & Próximo & Ação \\
+\midrule
+\endfirsthead
+\caption[]{(continuação)}\\
+\toprule
+Passo & Pilha de estados & Pilha de símbolos & Próximo & Ação \\
+\midrule
+\endhead
+1 & \texttt{0} & \texttt{(vazia)} & \texttt{} & reduz 3: lista\_cmd $\rightarrow$ $\varepsilon$ \\
+2 & \texttt{0 2} & \texttt{lista\_cmd} & \texttt{\textquotesingle{}\{\textquotesingle{}} & empilha 17 \\
+3 & \texttt{0 2 17} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{}} & \texttt{} & reduz 3: lista\_cmd $\rightarrow$ $\varepsilon$ \\
+4 & \texttt{0 2 17 31} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd} & \texttt{\textquotesingle{}\{\textquotesingle{}} & empilha 17 \\
+5 & \texttt{0 2 17 31 17} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\{\textquotesingle{}} & \texttt{} & reduz 3: lista\_cmd $\rightarrow$ $\varepsilon$ \\
+6 & \texttt{0 2 17 31 17 31} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd} & \texttt{ACAO} & empilha 20 \\
+7 & \texttt{0 2 17 31 17 31 20} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd ACAO} & \texttt{DISPOSITIVO} & empilha 32 \\
+8 & \texttt{0 2 17 31 17 31 20 32} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd ACAO DISPOSITIVO} & \texttt{LOCAL} & empilha 54 \\
+9 & \texttt{0 2 17 31 17 31 20 32 54} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd ACAO DISPOSITIVO LOCAL} & \texttt{} & reduz 19: comando $\rightarrow$ ACAO DISPOSITIVO LOCAL \\
+10 & \texttt{0 2 17 31 17 31 14} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd comando} & \texttt{} & reduz 17: acionamento $\rightarrow$ comando \\
+11 & \texttt{0 2 17 31 17 31 8} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd acionamento} & \texttt{\textquotesingle{};\textquotesingle{}} & empilha 25 \\
+12 & \texttt{0 2 17 31 17 31 8 25} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd acionamento \textquotesingle{};\textquotesingle{}} & \texttt{} & reduz 7: cmd $\rightarrow$ acionamento \textquotesingle{};\textquotesingle{} \\
+13 & \texttt{0 2 17 31 17 31 5} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd cmd} & \texttt{} & reduz 4: lista\_cmd $\rightarrow$ lista\_cmd cmd \\
+14 & \texttt{0 2 17 31 17 31} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd} & \texttt{\textquotesingle{}\}\textquotesingle{}} & empilha 52 \\
+15 & \texttt{0 2 17 31 17 31 52} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\}\textquotesingle{}} & \texttt{} & reduz 25: bloco $\rightarrow$ \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\}\textquotesingle{} \\
+16 & \texttt{0 2 17 31 11} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd bloco} & \texttt{} & reduz 10: cmd $\rightarrow$ bloco \\
+17 & \texttt{0 2 17 31 5} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd cmd} & \texttt{} & reduz 4: lista\_cmd $\rightarrow$ lista\_cmd cmd \\
+18 & \texttt{0 2 17 31} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd} & \texttt{\textquotesingle{}\}\textquotesingle{}} & empilha 52 \\
+19 & \texttt{0 2 17 31 52} & \texttt{lista\_cmd \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\}\textquotesingle{}} & \texttt{} & reduz 25: bloco $\rightarrow$ \textquotesingle{}\{\textquotesingle{} lista\_cmd \textquotesingle{}\}\textquotesingle{} \\
+20 & \texttt{0 2 11} & \texttt{lista\_cmd bloco} & \texttt{} & reduz 10: cmd $\rightarrow$ bloco \\
+21 & \texttt{0 2 5} & \texttt{lista\_cmd cmd} & \texttt{} & reduz 4: lista\_cmd $\rightarrow$ lista\_cmd cmd \\
+22 & \texttt{0 2} & \texttt{lista\_cmd} & \texttt{FIM} & empilha 3 \\
+23 & \texttt{0 2 3} & \texttt{lista\_cmd FIM} & \texttt{} & reduz 1: programa $\rightarrow$ lista\_cmd FIM \\
+24 & \texttt{0 1} & \texttt{programa} & \texttt{\$} & aceita \\
+\bottomrule
+\end{longtable}}

@@ -1,0 +1,21 @@
+3:18: erro léxico [L2]: número malformado '30graus': depois dos dígitos vem uma letra (um identificador não pode começar com dígito)
+  3 | inteiro limite = 30graus;                  // número seguido de letras
+    |                  ^
+
+5:26: erro léxico [L4]: '&&' não é um operador de Alex; use 'e'
+  5 | se (temperatura > limite && presenca) {    // && não existe em Alex
+    |                          ^
+
+6:28: erro léxico [L1]: caractere inválido '@'
+  6 |     LIGAR VENTILADOR SALA; @                // caractere inválido
+    |                            ^
+
+8:9: erro léxico [L1]: caractere inválido 'í': identificadores usam apenas letras sem acento (a-z, A-Z), dígitos e _
+  8 | inteiro índice = 0;                         // letra acentuada
+    |         ^
+
+9:18: erro léxico [L3]: o número 99999999999999999999 não cabe em um inteiro de 64 bits (máximo 9223372036854775807)
+  9 | inteiro enorme = 99999999999999999999;     // não cabe em 64 bits
+    |                  ^
+
+Resultado: PROGRAMA REJEITADO (5 erros: 5 léxico(s), 0 sintático(s), 0 semântico(s); 0 avisos)

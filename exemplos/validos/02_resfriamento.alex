@@ -1,0 +1,14 @@
+// Resfriamento gradual: o ventilador fica ligado até a temperatura baixar.
+inteiro temperatura = 31;
+inteiro alvo = 24;
+inteiro ciclos = 0;
+
+enquanto (temperatura > alvo) {
+    LIGAR VENTILADOR QUARTO;
+    temperatura = temperatura - 2;
+    ciclos = ciclos + 1;
+}
+
+se (ciclos >= 3) {
+    DESLIGAR VENTILADOR QUARTO E LIGAR LUZ QUARTO;
+}

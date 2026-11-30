@@ -1,0 +1,94 @@
+% Arquivo GERADO por 'go run ./cmd/build'. Não edite à mão.
+\[
+  G = (V, \Sigma, P, \nt{programa})
+\]
+\begin{description}
+  \item[$V$] (21 não terminais) $=\{$ \nt{programa}, \nt{lista\_cmd}, \nt{cmd}, \nt{declaracao}, \nt{tipo}, \nt{atribuicao}, \nt{acionamento}, \nt{comando}, \nt{condicional}, \nt{senao\_opt}, \nt{repeticao}, \nt{bloco}, \nt{expr}, \nt{expr\_e}, \nt{expr\_nao}, \nt{expr\_rel}, \nt{op\_rel}, \nt{expr\_soma}, \nt{expr\_mult}, \nt{expr\_unaria}, \nt{primario} $\}$;
+  \item[$\Sigma$] (33 terminais) $=\{$ \tm{inteiro}, \tm{logico}, \tm{se}, \tm{senao}, \tm{enquanto}, \tm{e}, \tm{ou}, \tm{nao}, \tm{verdadeiro}, \tm{falso}, \tc{ACAO}, \tc{DISPOSITIVO}, \tc{LOCAL}, \tm{E}, \tc{ID}, \tc{NUM}, \tm{+}, \tm{-}, \tm{*}, \tm{/}, \tm{==}, \tm{!=}, \tm{<}, \tm{<=}, \tm{>}, \tm{>=}, \tm{=}, \tm{(}, \tm{)}, \tm{\{}, \tm{\}}, \tm{;}, \tc{FIM} $\}$;
+  \item[$P$] as 50 produções da Tabela~\ref{tab:glc};
+  \item[$S$] o símbolo inicial \nt{programa}.
+\end{description}
+
+\begin{longtable}{r@{\quad}r@{\;}c@{\;}>{\raggedright\arraybackslash}p{10cm}}
+\caption{Produções $P$ da gramática, lidas de \texttt{sintatico.y}. O número é o da regra no parser gerado (o mesmo das reduções no rastreio da Seção~\ref{sec:pilha}).}\label{tab:glc}\\
+\toprule
+Nº & & & \\
+\midrule
+\endfirsthead
+\caption[]{(continuação)}\\
+\toprule
+Nº & & & \\
+\midrule
+\endhead
+1 & \nt{programa} & $\rightarrow$ & \nt{lista\_cmd}\ \tc{FIM} \\
+\addlinespace[2pt]
+3 & \nt{lista\_cmd} & $\rightarrow$ & $\varepsilon$ \\
+4 &  & $\mid$ & \nt{lista\_cmd}\ \nt{cmd} \\
+\addlinespace[2pt]
+5 & \nt{cmd} & $\rightarrow$ & \nt{declaracao}\ \tm{;} \\
+6 &  & $\mid$ & \nt{atribuicao}\ \tm{;} \\
+7 &  & $\mid$ & \nt{acionamento}\ \tm{;} \\
+8 &  & $\mid$ & \nt{condicional} \\
+9 &  & $\mid$ & \nt{repeticao} \\
+10 &  & $\mid$ & \nt{bloco} \\
+\addlinespace[2pt]
+12 & \nt{declaracao} & $\rightarrow$ & \nt{tipo}\ \tc{ID} \\
+13 &  & $\mid$ & \nt{tipo}\ \tc{ID}\ \tm{=}\ \nt{expr} \\
+\addlinespace[2pt]
+14 & \nt{tipo} & $\rightarrow$ & \tm{inteiro} \\
+15 &  & $\mid$ & \tm{logico} \\
+\addlinespace[2pt]
+16 & \nt{atribuicao} & $\rightarrow$ & \tc{ID}\ \tm{=}\ \nt{expr} \\
+\addlinespace[2pt]
+17 & \nt{acionamento} & $\rightarrow$ & \nt{comando} \\
+18 &  & $\mid$ & \nt{acionamento}\ \tm{E}\ \nt{comando} \\
+\addlinespace[2pt]
+19 & \nt{comando} & $\rightarrow$ & \tc{ACAO}\ \tc{DISPOSITIVO}\ \tc{LOCAL} \\
+\addlinespace[2pt]
+20 & \nt{condicional} & $\rightarrow$ & \tm{se}\ \tm{(}\ \nt{expr}\ \tm{)}\ \nt{bloco}\ \nt{senao\_opt} \\
+\addlinespace[2pt]
+21 & \nt{senao\_opt} & $\rightarrow$ & $\varepsilon$ \\
+22 &  & $\mid$ & \tm{senao}\ \nt{bloco} \\
+23 &  & $\mid$ & \tm{senao}\ \nt{condicional} \\
+\addlinespace[2pt]
+24 & \nt{repeticao} & $\rightarrow$ & \tm{enquanto}\ \tm{(}\ \nt{expr}\ \tm{)}\ \nt{bloco} \\
+\addlinespace[2pt]
+25 & \nt{bloco} & $\rightarrow$ & \tm{\{}\ \nt{lista\_cmd}\ \tm{\}} \\
+\addlinespace[2pt]
+27 & \nt{expr} & $\rightarrow$ & \nt{expr}\ \tm{ou}\ \nt{expr\_e} \\
+28 &  & $\mid$ & \nt{expr\_e} \\
+\addlinespace[2pt]
+29 & \nt{expr\_e} & $\rightarrow$ & \nt{expr\_e}\ \tm{e}\ \nt{expr\_nao} \\
+30 &  & $\mid$ & \nt{expr\_nao} \\
+\addlinespace[2pt]
+31 & \nt{expr\_nao} & $\rightarrow$ & \tm{nao}\ \nt{expr\_nao} \\
+32 &  & $\mid$ & \nt{expr\_rel} \\
+\addlinespace[2pt]
+33 & \nt{expr\_rel} & $\rightarrow$ & \nt{expr\_soma} \\
+34 &  & $\mid$ & \nt{expr\_soma}\ \nt{op\_rel}\ \nt{expr\_soma} \\
+\addlinespace[2pt]
+35 & \nt{op\_rel} & $\rightarrow$ & \tm{==} \\
+36 &  & $\mid$ & \tm{!=} \\
+37 &  & $\mid$ & \tm{<} \\
+38 &  & $\mid$ & \tm{<=} \\
+39 &  & $\mid$ & \tm{>} \\
+40 &  & $\mid$ & \tm{>=} \\
+\addlinespace[2pt]
+41 & \nt{expr\_soma} & $\rightarrow$ & \nt{expr\_soma}\ \tm{+}\ \nt{expr\_mult} \\
+42 &  & $\mid$ & \nt{expr\_soma}\ \tm{-}\ \nt{expr\_mult} \\
+43 &  & $\mid$ & \nt{expr\_mult} \\
+\addlinespace[2pt]
+44 & \nt{expr\_mult} & $\rightarrow$ & \nt{expr\_mult}\ \tm{*}\ \nt{expr\_unaria} \\
+45 &  & $\mid$ & \nt{expr\_mult}\ \tm{/}\ \nt{expr\_unaria} \\
+46 &  & $\mid$ & \nt{expr\_unaria} \\
+\addlinespace[2pt]
+47 & \nt{expr\_unaria} & $\rightarrow$ & \tm{-}\ \nt{expr\_unaria} \\
+48 &  & $\mid$ & \nt{primario} \\
+\addlinespace[2pt]
+49 & \nt{primario} & $\rightarrow$ & \tc{ID} \\
+50 &  & $\mid$ & \tc{NUM} \\
+51 &  & $\mid$ & \tm{verdadeiro} \\
+52 &  & $\mid$ & \tm{falso} \\
+53 &  & $\mid$ & \tm{(}\ \nt{expr}\ \tm{)} \\
+\bottomrule
+\end{longtable}

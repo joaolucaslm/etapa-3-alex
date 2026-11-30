@@ -1,0 +1,9 @@
+3:8: erro semântico [S2]: a variável 'temperatura' já foi declarada neste escopo (em 2:9)
+  3 | logico temperatura = falso;             // já existe no escopo global
+    |        ^
+
+7:13: erro semântico [S2]: a variável 'ajuste' já foi declarada neste escopo (em 6:13)
+  7 |     inteiro ajuste = 0;                 // já existe neste bloco
+    |             ^
+
+Resultado: PROGRAMA REJEITADO (2 erros: 0 léxico(s), 0 sintático(s), 2 semântico(s); 0 avisos)

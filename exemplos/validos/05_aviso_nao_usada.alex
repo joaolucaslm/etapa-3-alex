@@ -1,0 +1,9 @@
+// Programa aceito, mas com avisos: variáveis cujo valor nunca é lido.
+inteiro temperatura = 30;
+inteiro umidade = 80;               // aviso: nunca é lida
+logico alarme = falso;
+
+se (temperatura > 28) {
+    alarme = verdadeiro;            // atribuir não é ler: alarme continua sem uso
+    LIGAR VENTILADOR SALA;
+}

@@ -1,0 +1,12 @@
+% Arquivo GERADO por 'go run ./cmd/build'. Não edite à mão.
+\begin{tabular}{llp{7.2cm}}
+\toprule
+Estado & Significado & O que espera ler \\
+\midrule
+$q_0$ & início de comando & uma AÇÃO (LIGAR, DESLIGAR) \\
+$q_1$ & ação lida & um DISPOSITIVO (LUZ, TV, VENTILADOR, PORTAO) \\
+$q_2$ & dispositivo lido & um LOCAL (SALA, QUARTO, COZINHA, GARAGEM) \\
+$q_3$ & comando completo (final) & o conector E ou o fim da cadeia \\
+$q_{\mathrm{erro}}$ & erro (armadilha) & nada: é uma armadilha, nenhuma cadeia é aceita a partir dele \\
+\bottomrule
+\end{tabular}

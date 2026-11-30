@@ -1,0 +1,19 @@
+% Arquivo GERADO por 'go run ./cmd/build'. Não edite à mão.
+\begin{longtable}{l>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}p{6.9cm}}
+\caption{Regras da análise semântica e mensagens geradas pelo programa.}\label{tab:regras-semanticas}\\
+\toprule
+Código & Regra e trecho de exemplo & Mensagem produzida pelo analisador \\
+\midrule
+\endfirsthead
+\caption[]{(continuação)}\\
+\toprule
+Código & Regra e trecho de exemplo & Mensagem produzida pelo analisador \\
+\midrule
+\endhead
+\textbf{S1} & uso ou atribuição de variável não declarada em nenhum escopo visível.\newline \texttt{inteiro x = y + 1;} & \small 1:13: erro semântico [S1]: a variável \textquotesingle{}y\textquotesingle{} não foi declarada \\
+\textbf{S2} & declaração de um nome que já existe no mesmo escopo.\newline \texttt{inteiro x; logico x;} & \small 1:19: erro semântico [S2]: a variável \textquotesingle{}x\textquotesingle{} já foi declarada neste escopo (em 1:9) \\
+\textbf{S3} & tipos incompatíveis em inicialização, atribuição ou operador.\newline \texttt{inteiro x = verdadeiro;} & \small 1:13: erro semântico [S3]: a variável \textquotesingle{}x\textquotesingle{} é inteiro, mas o valor inicial é do tipo logico \\
+\textbf{S4} & condição de se ou enquanto que não é do tipo logico.\newline \texttt{se (1) \{ \}} & \small 1:5: erro semântico [S4]: a condição do se deve ser do tipo logico, mas é inteiro \\
+\textbf{A1} (aviso) & variável declarada e nunca lida (aviso: não rejeita o programa).\newline \texttt{inteiro x = 1;} & \small 1:9: aviso semântico [A1]: a variável \textquotesingle{}x\textquotesingle{} é declarada, mas o seu valor nunca é lido \\
+\bottomrule
+\end{longtable}

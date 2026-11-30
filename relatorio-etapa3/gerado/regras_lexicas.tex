@@ -1,0 +1,18 @@
+% Arquivo GERADO por 'go run ./cmd/build'. Não edite à mão.
+\begin{longtable}{l>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}p{6.9cm}}
+\caption{Regras da análise léxica e mensagens geradas pelo programa.}\label{tab:regras-lexicas}\\
+\toprule
+Código & Regra e trecho de exemplo & Mensagem produzida pelo analisador \\
+\midrule
+\endfirsthead
+\caption[]{(continuação)}\\
+\toprule
+Código & Regra e trecho de exemplo & Mensagem produzida pelo analisador \\
+\midrule
+\endhead
+\textbf{L1} & caractere que não inicia nenhum token (por exemplo @, \# ou letras acentuadas).\newline \texttt{inteiro x = 1 @;} & \small 1:15: erro léxico [L1]: caractere inválido \textquotesingle{}@\textquotesingle{} \\
+\textbf{L2} & número imediatamente seguido de letras (por exemplo 30graus).\newline \texttt{inteiro x = 30graus;} & \small 1:13: erro léxico [L2]: número malformado \textquotesingle{}30graus\textquotesingle{}: depois dos dígitos vem uma letra (um identificador não pode começar com dígito) \\
+\textbf{L3} & literal inteiro fora do intervalo de 64 bits.\newline \texttt{inteiro x = 99999999999999999999;} & \small 1:13: erro léxico [L3]: o número 99999999999999999999 não cabe em um inteiro de 64 bits (máximo 9223372036854775807) \\
+\textbf{L4} & operador de outra linguagem (\&\&, || ou !); o léxico sugere e, ou, nao.\newline \texttt{logico c = a \&\& b;} & \small 1:14: erro léxico [L4]: \textquotesingle{}\&\&\textquotesingle{} não é um operador de Alex; use \textquotesingle{}e\textquotesingle{} \\
+\bottomrule
+\end{longtable}

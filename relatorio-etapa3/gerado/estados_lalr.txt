@@ -1,0 +1,68 @@
+state 2
+	programa:  lista_cmd.FIM 
+	programa:  lista_cmd.error FIM 
+	lista_cmd:  lista_cmd.cmd 
+
+	error  shift 4
+	INTEIRO  shift 18
+	LOGICO  shift 19
+	SE  shift 15
+	ENQUANTO  shift 16
+	ACAO  shift 20
+	ID  shift 13
+	ABRE_CHAVE  shift 17
+	FIM  shift 3
+	.  error
+
+	cmd  goto 5
+	declaracao  goto 6
+	atribuicao  goto 7
+	condicional  goto 9
+	repeticao  goto 10
+	acionamento  goto 8
+	comando  goto 14
+	bloco  goto 11
+	tipo  goto 12
+
+state 4
+	programa:  lista_cmd error.FIM 
+	cmd:  error.PONTO_VIRGULA 
+
+	PONTO_VIRGULA  shift 22
+	FIM  shift 21
+	.  error
+
+state 17
+	bloco:  ABRE_CHAVE.lista_cmd FECHA_CHAVE 
+	bloco:  ABRE_CHAVE.lista_cmd error FECHA_CHAVE 
+	lista_cmd: .    (3)
+
+	.  reduce 3 (src line 71)
+
+	lista_cmd  goto 31
+
+state 31
+	lista_cmd:  lista_cmd.cmd 
+	bloco:  ABRE_CHAVE lista_cmd.FECHA_CHAVE 
+	bloco:  ABRE_CHAVE lista_cmd.error FECHA_CHAVE 
+
+	error  shift 53
+	INTEIRO  shift 18
+	LOGICO  shift 19
+	SE  shift 15
+	ENQUANTO  shift 16
+	ACAO  shift 20
+	ID  shift 13
+	ABRE_CHAVE  shift 17
+	FECHA_CHAVE  shift 52
+	.  error
+
+	cmd  goto 5
+	declaracao  goto 6
+	atribuicao  goto 7
+	condicional  goto 9
+	repeticao  goto 10
+	acionamento  goto 8
+	comando  goto 14
+	bloco  goto 11
+	tipo  goto 12
